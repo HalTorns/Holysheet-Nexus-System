@@ -47,6 +47,9 @@
   padding: 0;
   background: var(--nx-bg);
   color: var(--nx-text);
+  /* ApplicationV2 masque le débordement : le contenu React défile ici (filtres du catalogue en sticky). */
+  overflow-y: auto;
+  min-height: 0;
 }
 
 .nexus .nexus-sheet {
@@ -308,6 +311,7 @@
 }
 
 .nexus .nexus-catalog__filters {
+  z-index: 1;
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
   gap: 0.5rem;
