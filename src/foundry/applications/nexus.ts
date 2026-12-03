@@ -41,7 +41,7 @@ export class NexusGMPanelApp extends ReactApplication {
 export class NexusPlayerDialogApp extends ReactApplication {
   static DEFAULT_OPTIONS = {
     classes: ["nexus", "nexus-player-window"],
-    position: { width: 360, height: "auto" as const },
+    position: { width: 380, height: 600 },
     window: { title: "NEXUS.Player.Title" }
   };
 

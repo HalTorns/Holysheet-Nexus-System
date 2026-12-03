@@ -36,6 +36,44 @@
       "AllDominants": "Tous les attributs",
       "Description": "Description",
       "Empty": "Aucune spécialisation ne correspond."
+    },
+    "GM": {
+      "Title": "Panneau NEXUS (MJ)",
+      "Open": "Panneau NEXUS",
+      "NewRequest": "Nouvelle demande",
+      "NotAuthority": "Un autre MJ est le MJ actif : lui seul peut lancer et résoudre des jets.",
+      "NoActors": "Aucun personnage dans le monde.",
+      "Actor": "Personnage",
+      "Recipient": "Destinataire",
+      "Offline": "hors ligne",
+      "NoRecipient": "Aucun joueur n'est propriétaire de ce personnage.",
+      "Action": "Action",
+      "Attribute": "Attribut",
+      "ArchetypeBonus": "Archétype",
+      "SpecializationBonus": "Spécialisation",
+      "Threshold": "Seuil",
+      "Distribution": "Probabilités des résultats",
+      "Send": "Envoyer la demande",
+      "Requests": "Demandes",
+      "NoRequests": "Aucune demande.",
+      "Interrupted": "Résolution interrompue : annulez la demande puis renvoyez-la.",
+      "Cancel": "Annuler",
+      "Preview": "Prévisualiser le dispositif",
+      "Status": {
+        "pending": "En attente",
+        "resolving": "Résolution…",
+        "resolved": "Résolue",
+        "cancelled": "Annulée"
+      }
+    },
+    "Player": {
+      "Title": "NEXUS",
+      "Loading": "Chargement de la demande…",
+      "Attribute": "Attribut",
+      "Domains": "Domaines",
+      "Activate": "Activer le NEXUS",
+      "GMOffline": "Le MJ qui a lancé ce jet n'est pas connecté.",
+      "Cancelled": "Demande annulée par le MJ."
     }
   }
 }

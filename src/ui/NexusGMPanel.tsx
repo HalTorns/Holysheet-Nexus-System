@@ -161,9 +161,7 @@ function RequestForm({ actors, recipientsFor, authority, onCreate }: GMPanelProp
           </label>
         </div>
       </div>
-      {threshold !== null && threshold !== undefined && (
-        <Distribution threshold={threshold} />
-      )}
+      {threshold !== null && threshold !== undefined && <Distribution threshold={threshold} />}
       <div className="nexus-actions">
         <button type="button" className="nexus-primary" disabled={!canSend} onClick={send}>
           {L("Send")}

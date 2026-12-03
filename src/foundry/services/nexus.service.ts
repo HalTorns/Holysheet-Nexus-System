@@ -77,6 +77,8 @@ export const eligibleRecipients = (actor: Actor.Implementation) =>
 export async function createRequest(input: RequestInput) {
   const gm = game.user;
   if (!gm?.isGM) throw new Error("Réservé au MJ");
+  if (game.users?.activeGM?.id !== gm.id) throw new Error("Seul le MJ actif peut lancer un jet");
+  if (!getStore()) throw new Error("Stockage NEXUS introuvable");
   const recipient = game.users?.get(input.recipientId);
   if (!recipient || !eligibleRecipients(input.actor).includes(recipient)) {
     throw new Error("Destinataire non autorisé pour ce personnage");

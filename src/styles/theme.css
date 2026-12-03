@@ -353,3 +353,189 @@
   width: 100%;
   margin-top: 0.25rem;
 }
+
+/* ---------- Dispositif NEXUS (habillage placeholder, à remplacer par l'asset final) ---------- */
+.nexus .nexus-device {
+  margin: 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  max-width: 260px;
+}
+.nexus .nexus-device svg {
+  width: 100%;
+  height: auto;
+}
+.nexus .nexus-device__casing {
+  fill: #151e29;
+  stroke: #3a4b5b;
+  stroke-width: 3;
+}
+.nexus .nexus-device__rim {
+  fill: none;
+  stroke: var(--nx-border);
+  stroke-width: 1.5;
+}
+.nexus .nexus-device__cell {
+  fill: var(--nx-inactive);
+  stroke: #0d1520;
+  stroke-width: 2;
+  transition:
+    fill 120ms linear,
+    opacity 120ms linear;
+}
+.nexus .nexus-device__core {
+  fill: #1a2a3a;
+  stroke: var(--nx-border);
+  stroke-width: 2;
+}
+.nexus .nexus-device__core[data-active="true"] {
+  fill: #20384a;
+}
+.nexus .nexus-device__count {
+  fill: var(--nx-text);
+  font: 700 1.5rem var(--font-mono, ui-monospace, monospace);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.nexus .nexus-device figcaption {
+  min-height: 3rem;
+  display: grid;
+  gap: 0.25rem;
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nexus .nexus-device__cell {
+    transition: none;
+  }
+}
+
+.nexus .nexus-warning {
+  color: var(--nx-compromise);
+  margin: 0.25rem 0;
+}
+
+/* ---------- Panneau MJ ---------- */
+.nexus .nexus-gm {
+  display: grid;
+  gap: 1rem;
+  padding: 1rem;
+}
+.nexus .nexus-gm__form {
+  display: grid;
+  gap: 0.75rem;
+  border: 1px solid var(--nx-border);
+  border-radius: 6px;
+  padding: 0.75rem;
+}
+.nexus .nexus-gm__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.nexus .nexus-gm__bonuses {
+  display: grid;
+  gap: 0.35rem;
+  align-content: end;
+}
+.nexus .nexus-gm textarea,
+.nexus .nexus-gm select {
+  width: 100%;
+  background: var(--nx-interactive);
+  color: var(--nx-text);
+  border: 1px solid var(--nx-border);
+}
+.nexus .nexus-gm__value {
+  font-size: 1.5rem;
+  color: var(--nx-primary);
+}
+.nexus .nexus-distribution {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.2rem;
+}
+.nexus .nexus-distribution li {
+  display: grid;
+  grid-template-columns: 9rem 1fr 3.5rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+.nexus .nexus-distribution__bar {
+  height: 0.6rem;
+  min-width: 2px;
+  background: var(--nx-outcome);
+  border-radius: 2px;
+}
+.nexus .nexus-gm__list ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.nexus .nexus-gm__request {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: var(--nx-panel);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+}
+.nexus .nexus-gm__request p {
+  margin: 0.2rem 0 0;
+}
+.nexus .nexus-gm__status {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: end;
+  align-content: start;
+  white-space: nowrap;
+}
+.nexus .nexus-gm__preview summary {
+  cursor: pointer;
+}
+.nexus .nexus-gm__preview .nexus-actions {
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 0.5rem 0;
+}
+
+/* ---------- Fenêtre joueur ---------- */
+.nexus .nexus-player {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+}
+.nexus .nexus-player header p {
+  margin: 0.2rem 0;
+}
+.nexus .nexus-player__action {
+  font-size: 1.1rem;
+}
+.nexus .nexus-player .nexus-actions {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* ---------- Message de chat NEXUS ---------- */
+.nexus.nexus-chat {
+  background: var(--nx-surface);
+  color: var(--nx-text);
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+}
+.nexus.nexus-chat p {
+  margin: 0.3rem 0;
+}
+.nexus .nexus-chat__cells {
+  display: flex;
+  gap: 0.25rem;
+}
+.nexus .nexus-chat__cell {
+  width: 1rem;
+  height: 1rem;
+  clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%);
+  background: var(--nx-inactive);
+}

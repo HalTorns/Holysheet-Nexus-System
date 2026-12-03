@@ -42,14 +42,17 @@ Hooks.once("ready", async () => {
 });
 
 // Activation : le joueur écrit ses propres flags ; l'auteur `userId` est attribué par le serveur.
-Hooks.on("updateUser", (user: User.Implementation, changes: object, _options: unknown, userId: string) => {
-  const activations = (changes as { flags?: { nexus?: { activations?: object } } }).flags?.nexus
-    ?.activations;
-  if (game.user?.isGM && activations && user.id === userId) {
-    for (const requestId of Object.keys(activations)) void handleActivation(requestId, userId);
+Hooks.on(
+  "updateUser",
+  (user: User.Implementation, changes: object, _options: unknown, userId: string) => {
+    const activations = (changes as { flags?: { nexus?: { activations?: object } } }).flags?.nexus
+      ?.activations;
+    if (game.user?.isGM && activations && user.id === userId) {
+      for (const requestId of Object.keys(activations)) void handleActivation(requestId, userId);
+    }
+    refreshNexusWindows();
   }
-  refreshNexusWindows();
-});
+);
 
 for (const hook of [
   "updateJournalEntry",
