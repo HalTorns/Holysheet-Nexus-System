@@ -22,6 +22,13 @@ Hooks.once("init", () => {
     label: "NEXUS.Sheet.Title"
   });
 
+  game.settings?.register("nexus", "inventoryCollapsed", {
+    scope: "client",
+    config: false,
+    type: Boolean,
+    default: false
+  });
+
   CONFIG.Item.dataModels.object = ObjectData;
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Item, "nexus", ObjectSheet, {
     types: ["object"],

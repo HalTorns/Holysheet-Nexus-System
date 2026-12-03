@@ -37,6 +37,18 @@
       "Description": "Description",
       "NoDescription": "Aucune description."
     },
+    "Inventory": {
+      "Title": "Inventaire",
+      "Create": "Créer un objet",
+      "NewObject": "Nouvel objet",
+      "Open": "Ouvrir la fiche de l'objet",
+      "More": "Augmenter la quantité",
+      "Less": "Diminuer la quantité",
+      "Delete": "Retirer de l'inventaire",
+      "Confirm": "Cliquer à nouveau pour confirmer",
+      "Empty": "Aucun objet.",
+      "EmptyHint": "Aucun objet. Glissez un objet depuis l'onglet Objets ou un compendium, ou créez-en un avec +."
+    },
     "Catalog": {
       "Title": "Catalogue NEXUS",
       "Open": "Catalogue NEXUS",

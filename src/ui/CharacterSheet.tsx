@@ -4,6 +4,7 @@ import { resolveCharacterProfile } from "../domain/character-profile";
 import { localize } from "../i18n";
 import { AttributeEditor } from "./AttributeEditor";
 import { AttributeRadar } from "./AttributeRadar";
+import { Inventory } from "./Inventory";
 import { diffDraft, session, type Draft, type EditSession, type Field } from "./edit-session";
 
 const snapshot = (actor: Actor.Implementation): Draft => ({
@@ -118,6 +119,7 @@ export function CharacterSheet({
       ) : (
         <ConsultView actor={actor} />
       )}
+      <Inventory actor={actor} editable={editable} />
     </section>
   );
 }

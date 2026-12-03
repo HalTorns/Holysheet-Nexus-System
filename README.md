@@ -101,7 +101,17 @@ Onglet **Objets → Créer un objet**, type _Objet_. La fiche reprend la charte 
 
 - ⚙ ouvre l'édition ; un clic sur l'image ouvre le sélecteur d'images de Foundry (image par défaut : le sac de Foundry).
 - Un **Propriétaire** peut modifier l'objet ; un **Observateur** le consulte en lecture seule.
-- L'enregistrement n'envoie que les champs modifiés. Pas encore d'inventaire sur la fiche de personnage.
+- L'enregistrement n'envoie que les champs modifiés.
+
+**Inventaire** : section repliable sous la fiche de personnage (l'état replié est gardé par navigateur). Elle liste les objets du personnage : miniature, nom, quantité. Un clic sur le nom ouvre la fiche de l'objet. Pour le propriétaire et le MJ :
+
+- glisser un objet depuis l'onglet Objets ou un compendium sur la fiche l'ajoute (copie) ;
+- **+** crée un « Nouvel objet » et ouvre sa fiche ;
+- **−** / **+** ajustent la quantité (jamais sous 0) ;
+- 🗑 puis ✓ (dans les 3 s) retire l'objet ;
+- les lignes se réordonnent par glisser-déposer.
+
+Un observateur voit la liste en lecture seule.
 
 ## Assets graphiques à produire (ChatGPT)
 
