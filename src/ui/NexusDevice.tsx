@@ -34,6 +34,12 @@ export const finalCells = (outcome: NexusOutcome) =>
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
+/** Réglage client « Animation du dispositif » : « always » ignore la préférence du système (décision HalTorns). */
+const animationOff = () => {
+  const mode = game.settings?.get("nexus", "deviceAnimation") ?? "always";
+  return mode === "never" || (mode === "auto" && prefersReducedMotion());
+};
+
 export function NexusDevice({
   phase,
   outcome,
@@ -46,7 +52,7 @@ export function NexusDevice({
 }) {
   const [pos, setPos] = useState<number | null>(null); // cellule du chenillard (sens horaire)
   const [locked, setLocked] = useState(0); // nombre de cellules verrouillées (sens horaire)
-  const reduced = instant || prefersReducedMotion();
+  const reduced = instant || animationOff();
 
   useEffect(() => {
     const timers: number[] = [];

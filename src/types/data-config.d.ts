@@ -20,5 +20,6 @@ declare module "fvtt-types/configuration" {
     "nexus.hud": HudState;
     "nexus.hudCollapsed": boolean;
     "nexus.inventoryCollapsed": boolean;
+    "nexus.deviceAnimation": "always" | "auto" | "never";
   }
 }

@@ -91,7 +91,10 @@ Garanties et limites :
 - Un jet coupé **avant** le tirage est signalé au MJ (« Jet interrompu ») : il suffit de réarmer.
 - **Confidentialité (limite acceptée par HalTorns le 2026-12-03)** : le seuil et le D100 n'apparaissent jamais dans l'interface du joueur ni dans les messages publics. Ils sont stockés dans le journal « NEXUS — demandes (MJ) », sans droits joueurs. Mais Foundry 14.371 n'offre aucun stockage natif vraiment réservé au MJ (testé : JournalEntry, Setting, compendium) : **un joueur peut les lire dans la console du navigateur**. Pour un groupe de confiance, c'est accepté ; le seuil se déduit d'ailleurs déjà de ce que voit le joueur (maîtrise et domaines). Si l'anti-triche devient un besoin, la parade sera de chiffrer ces champs avec une clé détenue par le MJ.
 - **Prévisualisation** (MJ) : « Prévisualiser le dispositif », en bas du module, joue les cinq résultats sans jet.
-- Le dispositif respecte `prefers-reduced-motion` : le résultat s'affiche alors immédiatement.
+- Réglage par navigateur **Animation du dispositif NEXUS** (_Paramètres > Configurer les paramètres > Nexus System_) :
+  - **Toujours** (défaut) : l'animation est jouée même si Windows a désactivé les « Effets d'animation » ;
+  - **Automatique** : suit `prefers-reduced-motion`, et le résultat s'affiche alors immédiatement ;
+  - **Jamais** : le résultat s'affiche toujours immédiatement.
 
 Règle d'intégrité : `CharacterData.validateJoint` refuse toute création ou mise à jour (même partielle, par macro) qui laisserait deux rangs identiques ; Foundry affiche l'erreur et n'enregistre rien.
 
