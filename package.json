@@ -1,0 +1,38 @@
+{
+  "name": "nexus-system",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Système Foundry VTT natif « Nexus System » pour le JDR Le Voile.",
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run --passWithNoTests",
+    "link": "node scripts/link-foundry.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.4",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "eslint": "^9.39.4",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react": "^7.37.5",
+    "fvtt-types": "14.370.0-beta.20261107215328",
+    "globals": "^17.7.0",
+    "prettier": "^3.8.4",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.62.0",
+    "vite": "^7.0.0",
+    "vitest": "^4.1.9"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  }
+}

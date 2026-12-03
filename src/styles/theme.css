@@ -1,0 +1,43 @@
+.nexus {
+  --nx-bg: #0b131e;
+  --nx-surface: #111923;
+  --nx-panel: #1d2c3a;
+  --nx-interactive: #233442;
+  --nx-border: #304251;
+  --nx-primary: #8ac4d5;
+  --nx-accent: #7fc5d4;
+  --nx-text: #e2eef5;
+  --nx-muted: #91a5b7;
+  --nx-inactive: #293848;
+  --nx-critical-failure: #ff5e76;
+  --nx-failure: #f0a06a;
+  --nx-compromise: #e8c66c;
+  --nx-success: #66e4b7;
+  --nx-critical-success: #70ddff;
+}
+
+.nexus .nexus-sheet {
+  background: var(--nx-bg);
+  color: var(--nx-text);
+  padding: 1rem;
+  min-height: 100%;
+}
+
+.nexus .nexus-sheet__header {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--nx-border);
+  padding-bottom: 0.5rem;
+  color: var(--nx-primary);
+}
+
+.nexus .nexus-mono {
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.nexus .nexus-muted {
+  color: var(--nx-muted);
+}

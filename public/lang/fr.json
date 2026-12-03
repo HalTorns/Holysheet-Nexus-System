@@ -1,0 +1,13 @@
+{
+  "TYPES": {
+    "Actor": { "character": "Personnage" }
+  },
+  "NEXUS": {
+    "Sheet": {
+      "Title": "Fiche de personnage",
+      "Age": "Âge",
+      "Origin": "Origine",
+      "Placeholder": "Fiche complète à venir (étape 3)."
+    }
+  }
+}
