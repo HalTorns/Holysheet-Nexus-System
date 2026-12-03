@@ -238,6 +238,7 @@
 }
 
 .nexus .nexus-field input,
+.nexus .nexus-field textarea,
 .nexus .nexus-catalog input,
 .nexus .nexus-catalog select {
   background: var(--nx-interactive);
@@ -508,4 +509,96 @@
   height: 1rem;
   clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%);
   background: var(--nx-inactive);
+}
+
+/* ---------- Fiche d'objet : image | identité, description pleine largeur ---------- */
+.nexus .nexus-sheet__body.nexus-object {
+  grid-template-columns: minmax(120px, 0.7fr) minmax(200px, 1.3fr);
+}
+@container (max-width: 480px) {
+  .nexus .nexus-sheet__body.nexus-object {
+    grid-template-columns: 1fr;
+  }
+}
+.nexus .nexus-object__image {
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.nexus .nexus-object__description {
+  grid-column: 1 / -1;
+}
+.nexus .nexus-object__text {
+  white-space: pre-wrap;
+  margin: 0.25rem 0 0;
+}
+.nexus .nexus-field textarea {
+  resize: vertical;
+  font: inherit;
+}
+
+/* ---------- Inventaire (sous la fiche de personnage) ---------- */
+.nexus .nexus-inventory {
+  margin-top: 1rem;
+  border-top: 1px solid var(--nx-border);
+  padding-top: 0.5rem;
+}
+.nexus .nexus-inventory__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.nexus .nexus-inventory__toggle {
+  width: auto;
+  background: none;
+  border: none;
+  color: var(--nx-primary);
+  padding: 0.25rem 0;
+}
+.nexus .nexus-inventory__list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.nexus .nexus-inventory__row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  background: var(--nx-surface);
+  border: 1px solid var(--nx-border);
+  border-left: 2px solid var(--nx-accent);
+}
+.nexus .nexus-inventory__row img {
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
+  border: none;
+}
+.nexus .nexus-inventory__name {
+  display: block; /* Foundry centre les boutons en flex : texte à gauche, ellipse possible */
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: none;
+  border: none;
+  color: var(--nx-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nexus .nexus-inventory__qty {
+  min-width: 2.5rem;
+  text-align: center;
+  font-family: ui-monospace, monospace;
+  color: var(--nx-primary);
+}
+.nexus .nexus-danger {
+  color: var(--nx-compromise);
+  border-color: var(--nx-compromise);
+}
+.nexus .nexus-inventory__empty {
+  margin: 0.5rem 0 0;
 }

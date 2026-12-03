@@ -91,9 +91,30 @@ Garanties et limites :
 - Un jet coupé **avant** le tirage est signalé au MJ (« Jet interrompu ») : il suffit de réarmer.
 - **Confidentialité (limite acceptée par HalTorns le 2026-12-03)** : le seuil et le D100 n'apparaissent jamais dans l'interface du joueur ni dans les messages publics. Ils sont stockés dans le journal « NEXUS — demandes (MJ) », sans droits joueurs. Mais Foundry 14.371 n'offre aucun stockage natif vraiment réservé au MJ (testé : JournalEntry, Setting, compendium) : **un joueur peut les lire dans la console du navigateur**. Pour un groupe de confiance, c'est accepté ; le seuil se déduit d'ailleurs déjà de ce que voit le joueur (maîtrise et domaines). Si l'anti-triche devient un besoin, la parade sera de chiffrer ces champs avec une clé détenue par le MJ.
 - **Prévisualisation** (MJ) : « Prévisualiser le dispositif », en bas du module, joue les cinq résultats sans jet.
-- Le dispositif respecte `prefers-reduced-motion` : le résultat s'affiche alors immédiatement.
+- Réglage par navigateur **Animation du dispositif NEXUS** (_Paramètres > Configurer les paramètres > Nexus System_) :
+  - **Toujours** (défaut) : l'animation est jouée même si Windows a désactivé les « Effets d'animation » ;
+  - **Automatique** : suit `prefers-reduced-motion`, et le résultat s'affiche alors immédiatement ;
+  - **Jamais** : le résultat s'affiche toujours immédiatement.
 
 Règle d'intégrité : `CharacterData.validateJoint` refuse toute création ou mise à jour (même partielle, par macro) qui laisserait deux rangs identiques ; Foundry affiche l'erreur et n'enregistre rien.
+
+## Objets
+
+Onglet **Objets → Créer un objet**, type _Objet_. La fiche reprend la charte NEXUS : image, nom, quantité (entier ≥ 0, 1 par défaut) et description (texte simple, retours à la ligne conservés).
+
+- ⚙ ouvre l'édition ; un clic sur l'image ouvre le sélecteur d'images de Foundry (image par défaut : le sac de Foundry).
+- Un **Propriétaire** peut modifier l'objet ; un **Observateur** le consulte en lecture seule.
+- L'enregistrement n'envoie que les champs modifiés.
+
+**Inventaire** : section repliable sous la fiche de personnage (l'état replié est gardé par navigateur). Elle liste les objets du personnage : miniature, nom, quantité. Un clic sur le nom ouvre la fiche de l'objet. Pour le propriétaire et le MJ :
+
+- glisser un objet depuis l'onglet Objets ou un compendium sur la fiche l'ajoute (copie) ;
+- **+** crée un « Nouvel objet » et ouvre sa fiche ;
+- **−** / **+** ajustent la quantité (jamais sous 0) ;
+- 🗑 puis ✓ (dans les 3 s) retire l'objet ;
+- les lignes se réordonnent par glisser-déposer.
+
+Un observateur voit la liste en lecture seule.
 
 ## Assets graphiques à produire (ChatGPT)
 
@@ -113,7 +134,7 @@ Les portraits des personnages se choisissent dans Foundry (⚙ puis clic sur le 
 public/          manifeste + traductions (copiés tels quels dans dist/)
 src/system.ts    point d'entrée (hook init)
 src/domain/      règles pures et testées (attributs, archétypes, profil, moteur D100)
-src/foundry/     modèle character, fiche, fenêtre catalogue, module NEXUS (HUD), service de jet
+src/foundry/     modèles character et object, fiches, fenêtre catalogue, module NEXUS (HUD), service de jet
 src/ui/          composants React
 src/styles/      thème CSS (variables --nx-*, tout sous .nexus)
 scripts/         outillage (jonction Foundry, archive zip)

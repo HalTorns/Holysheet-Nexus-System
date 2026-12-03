@@ -2,6 +2,9 @@
   "TYPES": {
     "Actor": {
       "character": "Personnage"
+    },
+    "Item": {
+      "object": "Objet"
     }
   },
   "NEXUS": {
@@ -26,6 +29,26 @@
       "Cancel": "Annuler",
       "Conflict": "Cette fiche a été modifiée entre-temps sur les mêmes champs. Annulez puis recommencez l'édition."
     },
+    "Object": {
+      "Title": "Objet",
+      "Edit": "Modifier l'objet",
+      "Image": "Changer l'image",
+      "Quantity": "Quantité",
+      "Description": "Description",
+      "NoDescription": "Aucune description."
+    },
+    "Inventory": {
+      "Title": "Inventaire",
+      "Create": "Créer un objet",
+      "NewObject": "Nouvel objet",
+      "Open": "Ouvrir la fiche de l'objet",
+      "More": "Augmenter la quantité",
+      "Less": "Diminuer la quantité",
+      "Delete": "Retirer de l'inventaire",
+      "Confirm": "Cliquer à nouveau pour confirmer",
+      "Empty": "Aucun objet.",
+      "EmptyHint": "Aucun objet. Glissez un objet depuis l'onglet Objets ou un compendium, ou créez-en un avec +."
+    },
     "Catalog": {
       "Title": "Catalogue NEXUS",
       "Open": "Catalogue NEXUS",
@@ -36,6 +59,15 @@
       "AllDominants": "Tous les attributs",
       "Description": "Description",
       "Empty": "Aucune spécialisation ne correspond."
+    },
+    "Settings": {
+      "Animation": {
+        "Name": "Animation du dispositif NEXUS",
+        "Hint": "Toujours : le chenillard est joué même si Windows ou le navigateur demande de réduire les animations. Automatique : suit cette préférence. Jamais : résultat affiché immédiatement.",
+        "Always": "Toujours",
+        "Auto": "Automatique (préférence du système)",
+        "Never": "Jamais"
+      }
     },
     "Hud": {
       "Attribute": "Attribut",
