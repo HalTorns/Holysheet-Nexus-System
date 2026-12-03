@@ -61,7 +61,11 @@ export class CharacterData extends foundry.abstract.TypeDataModel<
   ) {
     const [data] = args;
     if (!data.img || data.img === Actor.implementation.DEFAULT_ICON) {
-      this.parent.updateSource({ img: PLACEHOLDER_PORTRAIT });
+      // BaseActor._preCreate a déjà copié l'icône par défaut dans le jeton : on le corrige aussi.
+      this.parent.updateSource({
+        img: PLACEHOLDER_PORTRAIT,
+        prototypeToken: { texture: { src: PLACEHOLDER_PORTRAIT } }
+      });
     }
     return super._preCreate(...args);
   }

@@ -23,7 +23,8 @@
       "MoveUp": "Monter",
       "MoveDown": "Descendre",
       "Save": "Enregistrer",
-      "Cancel": "Annuler"
+      "Cancel": "Annuler",
+      "Conflict": "Cette fiche a été modifiée entre-temps sur les mêmes champs. Annulez puis recommencez l'édition."
     },
     "Catalog": {
       "Title": "Catalogue NEXUS",

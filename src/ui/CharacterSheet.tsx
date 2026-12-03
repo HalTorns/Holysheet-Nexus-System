@@ -7,9 +7,34 @@ import { AttributeRadar } from "./AttributeRadar";
 
 interface Draft {
   name: string;
+  img: string;
   age: number;
   origin: string;
   attributes: Attributes;
+}
+
+const snapshot = (actor: Actor.Implementation): Draft => ({
+  name: actor.name,
+  img: actor.img ?? "",
+  age: actor.system.age,
+  origin: actor.system.origin,
+  attributes: { ...actor.system.attributes } as Attributes
+});
+
+const FIELDS = ["name", "img", "age", "origin", "attributes"] as const;
+// Comparaison indépendante de l'ordre des clés (le reclassement reconstruit l'objet attributs).
+const canon = (value: unknown) =>
+  JSON.stringify(value && typeof value === "object" ? Object.entries(value).sort() : value);
+const same = (a: unknown, b: unknown) => canon(a) === canon(b);
+
+/**
+ * Champs modifiés depuis l'ouverture de l'éditeur, ou `conflicts` si l'un d'eux a aussi changé
+ * côté Actor entre-temps (mise à jour distante) : on n'écrase jamais une modification d'autrui.
+ */
+export function diffDraft(baseline: Draft, draft: Draft, current: Draft) {
+  const changed = FIELDS.filter((field) => !same(draft[field], baseline[field]));
+  const conflicts = changed.filter((field) => !same(current[field], baseline[field]));
+  return { changed, conflicts };
 }
 
 export function CharacterSheet({
@@ -21,38 +46,50 @@ export function CharacterSheet({
   editable: boolean;
   onOpenCatalog: () => void;
 }) {
-  const [draft, setDraft] = useState<Draft | null>(null);
-  const system = actor.system;
-  const editing = editable && draft !== null;
+  const [edit, setEdit] = useState<{ baseline: Draft; draft: Draft } | null>(null);
+  const editing = editable && edit !== null;
 
-  const startEditing = () =>
-    setDraft({
-      name: actor.name,
-      age: system.age,
-      origin: system.origin,
-      attributes: { ...system.attributes } as Attributes
-    });
+  const startEditing = () => {
+    const baseline = snapshot(actor);
+    setEdit({ baseline, draft: baseline });
+  };
+
+  const setDraft = (draft: Draft) => setEdit((e) => e && { ...e, draft });
 
   const save = async () => {
-    if (!draft) return;
+    if (!edit) return;
+    const { changed, conflicts } = diffDraft(edit.baseline, edit.draft, snapshot(actor));
+    if (conflicts.length) {
+      ui.notifications?.warn(localize("NEXUS.Edit.Conflict"));
+      return;
+    }
+    if (!changed.length) return setEdit(null);
+    const { name, img, age, origin, attributes } = edit.draft;
+    const has = (field: (typeof FIELDS)[number]) => changed.includes(field);
     try {
-      // Une seule mise à jour atomique : les cinq rangs partent ensemble.
+      // Une seule mise à jour ; les cinq rangs partent toujours ensemble.
       await actor.update({
-        name: draft.name.trim() || actor.name,
-        system: { age: draft.age, origin: draft.origin, attributes: draft.attributes }
+        ...(has("name") && { name: name.trim() || actor.name }),
+        ...(has("img") && { img }),
+        system: {
+          ...(has("age") && { age }),
+          ...(has("origin") && { origin }),
+          ...(has("attributes") && { attributes })
+        }
       });
-      setDraft(null);
+      setEdit(null);
     } catch (error) {
       ui.notifications?.error(error instanceof Error ? error.message : String(error));
     }
   };
 
+  // Le choix d'image reste dans le brouillon : ignoré si l'édition a été annulée entre-temps.
   const pickPortrait = () => {
     const FilePicker = foundry.applications.apps.FilePicker.implementation;
     void new FilePicker({
       type: "image",
-      current: actor.img ?? undefined,
-      callback: (path: string) => void actor.update({ img: path })
+      current: edit?.draft.img || undefined,
+      callback: (path: string) => setEdit((e) => e && { ...e, draft: { ...e.draft, img: path } })
     }).render({ force: true });
   };
 
@@ -87,12 +124,11 @@ export function CharacterSheet({
 
       {editing ? (
         <EditView
-          draft={draft}
+          draft={edit.draft}
           onChange={setDraft}
           onSave={save}
-          onCancel={() => setDraft(null)}
+          onCancel={() => setEdit(null)}
           onPickPortrait={pickPortrait}
-          img={actor.img}
         />
       ) : (
         <ConsultView actor={actor} />
@@ -132,14 +168,12 @@ function ConsultView({ actor }: { actor: Actor.Implementation }) {
 
 function EditView({
   draft,
-  img,
   onChange,
   onSave,
   onCancel,
   onPickPortrait
 }: {
   draft: Draft;
-  img: string | null | undefined;
   onChange: (draft: Draft) => void;
   onSave: () => void;
   onCancel: () => void;
@@ -147,11 +181,14 @@ function EditView({
 }) {
   const preview = resolveCharacterProfile(draft.attributes);
   return (
-    <form
+    // Pas de <form> : la fiche Foundry en est déjà un, et sa soumission relancerait un update.
+    <div
       className="nexus-sheet__body nexus-edit"
-      onSubmit={(event) => {
-        event.preventDefault();
-        onSave();
+      onKeyDown={(event) => {
+        if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
+          event.preventDefault();
+          onSave();
+        }
       }}
     >
       <button
@@ -160,7 +197,7 @@ function EditView({
         title={localize("NEXUS.Edit.Portrait")}
         onClick={onPickPortrait}
       >
-        <img src={img ?? ""} alt={localize("NEXUS.Edit.Portrait")} />
+        <img src={draft.img} alt={localize("NEXUS.Edit.Portrait")} />
       </button>
       <div className="nexus-sheet__identity">
         <label className="nexus-field">
@@ -206,11 +243,11 @@ function EditView({
           <button type="button" onClick={onCancel}>
             {localize("NEXUS.Edit.Cancel")}
           </button>
-          <button type="submit" className="nexus-primary">
+          <button type="button" className="nexus-primary" onClick={onSave}>
             {localize("NEXUS.Edit.Save")}
           </button>
         </div>
       </div>
-    </form>
+    </div>
   );
 }
