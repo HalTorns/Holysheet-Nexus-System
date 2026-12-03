@@ -219,8 +219,9 @@ export const onActivation = (requestId: string, authorId: string) =>
  */
 export async function resumeActivations() {
   if (!game.user?.isGM) return;
-  for (const request of Object.values(readRequests())) {
-    if (request.gmId !== game.user.id || inFlight.has(request.id)) continue;
+  for (const id of Object.keys(readRequests())) {
+    const request = readRequests()[id]; // relu à chaque tour : une activation a pu livrer entre-temps
+    if (!request || request.gmId !== game.user.id || inFlight.has(id)) continue;
     if (request.status !== "resolved" && request.status !== "cancelled") continue;
     const view = game.users?.get(request.recipientId)?.getFlag("nexus", "requests")?.[request.id];
     const published = view?.status === request.status;

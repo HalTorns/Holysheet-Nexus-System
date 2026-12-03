@@ -73,6 +73,6 @@ Son ; habillage graphique définitif du dispositif (placeholder, asset listé da
 
 ## Risques
 
-- **Confidentialité** : mesurée sur 14.371, un joueur peut lire le JournalEntry MJ en console. Aucun stockage natif n'est privé (JournalEntry, Setting et compendium testés). Limite documentée dans le README ; décision à valider par HalTorns (parade possible : chiffrement avec une clé détenue par le MJ).
+- **Confidentialité** : mesurée sur 14.371, un joueur peut lire le JournalEntry MJ en console. Aucun stockage natif n'est privé (JournalEntry, Setting et compendium testés). **Limite acceptée par HalTorns le 2026-12-03** (« J'accepte que seuil et D100 soient lisibles en console par un joueur. ») : valeurs absentes de l'interface joueur et des messages publics ; limite documentée dans le README.
 - Un joueur peut réécrire sa propre vue publique dans ses flags. L'effet reste local à son écran : le résultat qui fait foi est l'enregistrement MJ et le message de chat posté par le MJ.
 - Une activation rejetée laisse la fenêtre du joueur en attente ; le MJ voit l'avertissement en console et peut annuler la demande.

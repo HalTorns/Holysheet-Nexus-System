@@ -73,7 +73,7 @@ Rôles : constructeur = Claude Code ; inspecteurs = Codex CLI (`--model gpt-6-as
 
 **Codex : REVISE**
 
-- NEXUS-001 (high) : seuil et D100 en clair dans un JournalEntry lisible en console par un joueur, contraire au §10 (« stockage réellement réservé au MJ »). **En attente de la décision de HalTorns.** Mesuré sur 14.371 : aucun stockage natif n'est privé (JournalEntry, Setting, compendium). Le seuil se déduit de toute façon des données visibles par le joueur. Les valeurs restent hors de l'interface joueur, du chat et du socket. Parade possible : chiffrement avec une clé détenue par le MJ.
+- NEXUS-001 (high) : seuil et D100 en clair dans un JournalEntry lisible en console par un joueur, contraire au §10 (« stockage réellement réservé au MJ »). **Accepté par HalTorns le 2026-12-03** (« J'accepte que seuil et D100 soient lisibles en console par un joueur. »). Mesuré sur 14.371 : aucun stockage natif n'est privé (JournalEntry, Setting, compendium). Le seuil se déduit de toute façon des données visibles par le joueur. Les valeurs restent hors de l'interface joueur, du chat et du socket. Parade possible : chiffrement avec une clé détenue par le MJ.
 - NEXUS-002 (high) : un résultat persisté mais ni publié ni posté (coupure du MJ) n'était jamais livré ; un chat en échec n'était jamais retenté. **Accepté** : `deliver` (publication, puis chat seulement s'il manque, repéré par `flags.nexus.requestId`) ; au `ready`, le MJ créateur réconcilie ses demandes terminées. Vérifié en jeu : coupure simulée → 1 message, même D100 ; second redémarrage → rien.
 - NEXUS-003 (high) : course entre annulation et résolution ; aucun contrôle d'autorité sur l'annulation. **Accepté** : même verrou `inFlight` ; annulation réservée au MJ créateur (ou à un autre MJ s'il est hors ligne : rien ne peut alors résoudre) ; bouton masqué sinon.
 - NEXUS-004 (medium) : le chat révélait le résultat avant la fin de l'animation. **Accepté** : le chat attend `REVEAL_MS` (2,4 s, valeur partagée avec le dispositif). Mesuré : 2 423 ms après le résultat.
@@ -108,3 +108,7 @@ Preuves après corrections : typecheck, lint, format, 41 tests, build OK ; scén
 Note de migration : les enregistrements créés avant `chatPosted` (monde de test uniquement, la 0.3.0 étant la première version) ont été reconsidérés comme non livrés une fois. Aucun impact sur un monde neuf.
 
 Preuves : typecheck, lint, format, 41 tests, build, archive OK ; scénarios Foundry 14.371 rejoués (flux complet, cas limites, reprise, chat vidé) sans nouvelle erreur console.
+
+**Vérification des corrections du round 2 (sous-agent Claude, contexte neuf) : APPROVED.** Un constat low facultatif : la boucle de reprise utilisait un instantané pris avant ses `await`, ce qui pouvait donner un doublon de chat très improbable. **Accepté** : l'enregistrement est relu à chaque itération.
+
+Budget de 2 rounds atteint. Aucun constat ouvert. Codex n'a relu ni le round 2 ni cette dernière correction (quota épuisé).
