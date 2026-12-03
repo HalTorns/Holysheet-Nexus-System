@@ -2,11 +2,11 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
 // dist/ est le paquet Foundry complet : public/ (system.json, lang/) y est copié tel quel.
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [react()],
-  define: {
-    "process.env.NODE_ENV": JSON.stringify("production")
-  },
+  // build uniquement : Vitest doit garder le React de développement (act, avertissements)
+  define:
+    command === "build" ? { "process.env.NODE_ENV": JSON.stringify("production") } : undefined,
   build: {
     outDir: "dist",
     emptyOutDir: true,
@@ -22,4 +22,4 @@ export default defineConfig({
       output: { inlineDynamicImports: true }
     }
   }
-});
+}));

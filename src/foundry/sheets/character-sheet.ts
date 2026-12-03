@@ -16,7 +16,7 @@ export class CharacterSheet extends foundry.applications.sheets.ActorSheetV2 {
     return args[0];
   }
 
-  // Racine React réutilisée à chaque rendu (y compris mises à jour distantes), démontée à la fermeture.
+  // Racine React réutilisée à chaque rendu (y compris mises à jour distantes).
   override _replaceHTML(
     ...args: Parameters<foundry.applications.sheets.ActorSheetV2["_replaceHTML"]>
   ) {
@@ -25,9 +25,11 @@ export class CharacterSheet extends foundry.applications.sheets.ActorSheetV2 {
     this.#root.render(createElement(CharacterSheetView, { actor: this.document }));
   }
 
-  override async close(...args: Parameters<foundry.applications.sheets.ActorSheetV2["close"]>) {
+  // Dans la file sérialisée de Foundry (après l'animation de fermeture) : aucun rendu en attente
+  // ne peut recréer une racine entre le démontage et le retrait de la fenêtre.
+  override _onClose(...args: Parameters<foundry.applications.sheets.ActorSheetV2["_onClose"]>) {
     this.#root?.unmount();
     this.#root = null;
-    return super.close(...args);
+    return super._onClose(...args);
   }
 }

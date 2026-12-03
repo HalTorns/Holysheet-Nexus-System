@@ -1,6 +1,6 @@
 // Crée la jonction <User Data>/Data/systems/nexus -> dist/ (dist contient system.json à sa racine).
-// FOUNDRY_DATA surcharge le chemin du dossier Data.
-import { existsSync, lstatSync, mkdirSync, readlinkSync, symlinkSync } from "node:fs";
+// FOUNDRY_DATA surcharge le chemin du dossier Data. Ne supprime jamais rien.
+import { existsSync, lstatSync, mkdirSync, realpathSync, symlinkSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const data = process.env.FOUNDRY_DATA ?? join(process.env.LOCALAPPDATA ?? "", "FoundryVTT", "Data");
@@ -12,9 +12,19 @@ if (!existsSync(join(data, "systems"))) {
   process.exit(1);
 }
 mkdirSync(target, { recursive: true });
-if (existsSync(link) || lstatSync(link, { throwIfNoEntry: false })) {
-  const current = lstatSync(link).isSymbolicLink() ? readlinkSync(link) : "(dossier réel)";
-  console.log(`Existe déjà : ${link} -> ${current}`);
+
+if (lstatSync(link, { throwIfNoEntry: false })) {
+  if (!lstatSync(link).isSymbolicLink()) {
+    console.error(`${link} est un vrai dossier : le déplacer ou le supprimer, puis relancer.`);
+    process.exit(1);
+  }
+  const current = existsSync(link) ? realpathSync(link) : "(cible introuvable)";
+  if (current.toLowerCase() !== realpathSync(target).toLowerCase()) {
+    console.error(`${link} pointe vers ${current}, pas vers ${target}.`);
+    console.error(`Supprimer la jonction (rmdir "${link}") puis relancer.`);
+    process.exit(1);
+  }
+  console.log(`Déjà relié : ${link} -> ${target}`);
   process.exit(0);
 }
 symlinkSync(target, link, "junction");

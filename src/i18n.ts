@@ -1,3 +1,2 @@
-// `game` isn't ready until the "ready" hook fires; sheets only render after that,
-// so the non-null assertion here is safe and keeps callers from repeating it.
+// game.i18n existe dès le hook i18nInit ; les fiches ne s'affichent qu'après, d'où le `!`.
 export const localize = (key: string) => game.i18n!.localize(key);
