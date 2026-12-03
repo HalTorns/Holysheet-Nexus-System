@@ -1,6 +1,6 @@
 {
   "name": "nexus-system",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Système Foundry VTT natif « Nexus System » pour le JDR Le Voile.",
@@ -12,7 +12,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run",
     "link": "node scripts/link-foundry.mjs"
   },
   "devDependencies": {

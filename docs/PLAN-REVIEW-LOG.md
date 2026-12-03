@@ -30,3 +30,37 @@ Preuves après corrections : typecheck, lint, format, test, build OK ; `npm run 
 **Claude — APPROVED** : NX-001, NX-002, `define` conditionnel, commentaire i18n et CI vérifiés contre la source Foundry 14.365 installée ; aucun défaut restant.
 
 Budget de 2 rounds atteint. Aucun constat ouvert. Preuve finale : `npm run typecheck && npm run lint && npm run format:check && npm test && npm run build` → OK.
+
+## Étape 2 — référentiel, profil, fiche, catalogue (2026-12-03)
+
+Rôles : constructeur = Claude Code ; inspecteurs = Codex CLI 0.165.0 (`--model gpt-6-astra`) + sous-agent Claude en lecture seule. Base : `767e03a`. Budget : 2 rounds. Foundry de test : 14.371 (exe AppData).
+
+### Round 1
+
+**Codex : REVISE**
+
+- NEXUS-001 (medium) : le brouillon d'édition renvoyait tous les champs et pouvait écraser une mise à jour distante. **Accepté** : seuls les champs modifiés sont envoyés, et un conflit sur un champ modifié bloque l'enregistrement (`diffDraft`, testé, vérifié en jeu).
+- NEXUS-002 (medium) : le portrait était enregistré immédiatement, même après « Annuler ». **Accepté** : le portrait reste dans le brouillon, et un callback du FilePicker arrivé après annulation est ignoré.
+
+**Claude : APPROVED (avec remarques)**
+
+- medium : portrait (identique à NEXUS-002), corrigé.
+- low : le jeton prototype gardait l'icône par défaut. **Accepté** : il reçoit aussi le portrait neutre (vérifié en jeu).
+- low : le `<form>` React était imbriqué dans le `<form>` de la fiche Foundry, ce qui déclenchait un second update. **Accepté** : remplacé par une `div`. Vérifié en jeu : un seul `updateActor`.
+- low : brouillon figé (identique à NEXUS-001), corrigé.
+- low : le changement de rang au clavier n'était pas annoncé. **Accepté** : ajout d'une région `aria-live`.
+- low : les infobulles du radar ne fonctionnaient qu'à la souris. **Reporté** : la liste textuelle masquée couvre les lecteurs d'écran, et le mode édition affiche les rangs en clair.
+
+Preuves : typecheck, lint, format, build OK ; 27 tests ; recette Foundry 14.371 rejouée (conflit bloqué, enregistrement de l'origine seule, portrait neutre du jeton, aucune nouvelle erreur console).
+
+### Round 2
+
+**Codex : REVISE**
+
+- NEXUS-003 (medium) : un jeton fourni explicitement était écrasé par le portrait neutre. **Accepté** : le portrait et le jeton sont complétés séparément, seulement quand ils ont l'icône par défaut. Vérifié en jeu sur 3 cas : sans image, jeton personnalisé, portrait personnalisé.
+- NEXUS-004 (medium) : le FilePicker d'une session annulée pouvait écrire dans la session suivante. **Accepté** : chaque session porte un identifiant, et la réponse n'est appliquée qu'à la session qui a ouvert le sélecteur.
+- NEXUS-005 (medium) : un update encore en cours pouvait écraser des modifications plus récentes, et un double clic envoyait 2 updates. **Accepté** : formulaire gelé (`fieldset disabled`) pendant l'enregistrement, garde synchrone contre le double clic, fin d'enregistrement limitée à sa session. Transitions extraites dans `edit-session.ts` et testées. Vérifié en jeu : 2 clics, 1 seul `updateActor`.
+
+**Claude : APPROVED** : les corrections du round 1 sont validées ; un constat low, identique à NEXUS-003, est corrigé.
+
+Budget de 2 rounds atteint. **Les corrections NEXUS-003 à 005 ont été faites après le round 2 : elles n'ont été relues ni par Codex ni par un nouvel agent.** Elles sont couvertes par 30 tests (tous verts) et par la recette Foundry 14.371. Preuve finale : typecheck, lint, format, test, build OK.

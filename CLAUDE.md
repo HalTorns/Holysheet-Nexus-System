@@ -4,7 +4,7 @@ Brief : `docs/BRIEF.md` · Plan : `docs/PLAN.md` · Journal de review : `docs/PL
 
 ## Projet
 
-Système Foundry VTT **natif** (id `nexus`, cible V14, installé : 14.365). Source de vérité des règles : `docs/NEXUS_FOUNDRY_SPEC.md` (ne pas inventer de règles, **aucun talent signature**).
+Système Foundry VTT **natif** (id `nexus`, cible V14, installé : 14.371, exe `%LOCALAPPDATA%\Programs\Foundry Virtual Tabletop` — pas celui de Program Files, resté en 14.365). Source de vérité des règles : `docs/NEXUS_FOUNDRY_SPEC.md` (ne pas inventer de règles, **aucun talent signature**).
 
 Stack : TypeScript strict · React 19 · Vite 7 (lib ESM, un seul `dist/system.mjs`) · Vitest · fvtt-types 14 (beta) · ESLint + Prettier. Basé sur `Nyukhu/fvtt-ts-react-boilerplate` (MIT, voir `LICENSE-boilerplate.txt`).
 

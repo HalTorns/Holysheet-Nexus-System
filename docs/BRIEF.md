@@ -17,9 +17,9 @@ Un système Foundry VTT **natif** (`nexus`, « Nexus System ») installable et j
 
 ## Périmètre MVP (spec §13, une étape = un incrément)
 
-1. **Socle** : manifeste, build TS/React, installation minimale dans Foundry. ← _étape en cours_
+1. **Socle** : manifeste, build TS/React, installation minimale dans Foundry. ✓
 2. Référentiel (5 attributs, 10 archétypes, 30 spécialisations), modèle Actor, calcul du profil + tests.
-3. Fiche (consultation/édition), radar SVG, catalogue filtrable.
+3. Fiche (consultation/édition), radar SVG, catalogue filtrable. (étapes 2 et 3 livrées ensemble)
 4. Moteur D100 pur, distributions, dispositif NEXUS animé.
 5. Flux MJ → joueur : demande, activation, persistance privée, chat.
 6. Recette multijoueur, archive installable, README final.
@@ -41,7 +41,7 @@ Tout le §14 de la spec : **pas de talents signatures** ni universels, pas de ja
 
 ## Contraintes (délai, qualité, déploiement)
 
-- Foundry installé : **v14 build 365** (stable). Dernière stable au 2026-12-03 : 14.371.
+- Foundry installé : **v14 build 371** (dernière stable au 2026-12-03), exe `%LOCALAPPDATA%\Programs\Foundry Virtual Tabletop`. Une ancienne installation 14.365 subsiste dans `C:\Program Files` : ne pas l'utiliser.
 - User Data : `C:\Users\Hal\AppData\Local\FoundryVTT` ; le système est relié par jonction `Data\systems\nexus` → `dist\`.
 - Qualité : TS strict, pas de contournement massif par `any`, ESLint + Prettier, Vitest, CI GitHub Actions.
 - Mode Claudex : Claude code/contrôle, relecture Codex + Claude, 2 rounds.
@@ -64,6 +64,5 @@ Tout le §14 de la spec : **pas de talents signatures** ni universels, pas de ja
 
 ## Questions ouvertes
 
-- Mettre Foundry à jour vers 14.371 avant l'étape 3 ? (puis passer `compatibility.verified` à la version testée)
 - Licence du système si un jour publié (le code issu du boilerplate impose de conserver sa notice MIT).
 - Langue du client Foundry : rester en anglais ou installer la traduction française du cœur ?

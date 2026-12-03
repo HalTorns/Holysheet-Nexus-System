@@ -2,11 +2,11 @@
 
 Système Foundry VTT natif pour le JDR de science-fiction **Le Voile**. Spécification : [`docs/NEXUS_FOUNDRY_SPEC.md`](docs/NEXUS_FOUNDRY_SPEC.md) · cadrage : [`docs/BRIEF.md`](docs/BRIEF.md).
 
-État : **étape 1 (socle)** — le système s'installe, déclare le type d'Actor `character` et ouvre une fiche React minimale (nom, âge, origine). Attributs, profil, radar, NEXUS : étapes suivantes.
+État : **étapes 1 à 3** : référentiel (5 attributs, 10 archétypes, 30 spécialisations, sans talents), profil calculé automatiquement, fiche (consultation, radar, édition), catalogue filtrable. Moteur D100 et dispositif NEXUS : étapes suivantes.
 
 ## Prérequis
 
-- Foundry VTT v14 (testé : 14 build 365).
+- Foundry VTT v14 (testé : 14 build 371, exe `%LOCALAPPDATA%\Programs\Foundry Virtual Tabletop`).
 - Node.js 24 et npm.
 
 ## Installation locale (développement)
@@ -49,15 +49,37 @@ Reconstruit `dist/` à chaque sauvegarde ; recharger ensuite le monde dans Found
 1. Lancer Foundry → **Game Systems** : « Nexus System » apparaît.
 2. **Game Worlds → Create World** : titre `Le Voile - Test`, id `le-voile-test`, système **Nexus System**.
 3. Lancer le monde, rejoindre en **Gamemaster** (définir un mot de passe MJ dans _User Management_ si le serveur est exposé).
-4. **Actors → Create Actor**, type _Personnage_ : la fiche « NEXUS SYSTEM / FICHE DE PERSONNAGE » s'ouvre. Console (F12) sans erreur.
+4. **Actors → Create Actor**, type _Personnage_ : la fiche s'ouvre avec un portrait neutre et la permutation par défaut (FOR 5 · DEX 4 · INT 3 · CHA 2 · END 1 → Armurier / Artilleur).
+
+## Recette fiche (étape 2)
+
+1. Créer **Lyra Kess**, ⚙ → âge 27, origine « Ceinture d'Orion », classement DEX › FOR › CHA › END › INT (FOR 4 / DEX 5 / INT 1 / CHA 3 / END 2) → **Enregistrer** : _Mercenaire / Duelliste_, radar correspondant, aucun talent.
+2. ⚙ → monter Force d'un rang (bouton ↑ ou Alt + ↑ sur la ligne) → **Enregistrer** : _Mercenaire / Assaillant_. Recharger (F5) : la valeur persiste.
+3. **Catalogue NEXUS** (bouton en bas de l'onglet Acteurs ou icône 📖 de la fiche) : 30 spécialisations sous 10 archétypes ; recherche (accents ignorés), filtres archétype et attribut dominant.
+4. Créer un utilisateur _Joueur_, lui donner Lyra en **Observateur** : la fiche est en lecture seule, sans icône ⚙ ; un Actor dont il est **Propriétaire** reste modifiable.
+5. Réduire la largeur de la fiche : les sections s'empilent. Console (F12) sans erreur.
+
+Règle d'intégrité : `CharacterData.validateJoint` refuse toute création ou mise à jour (même partielle, par macro) qui laisserait deux rangs identiques ; Foundry affiche l'erreur et n'enregistre rien.
+
+## Assets graphiques à produire (ChatGPT)
+
+Placeholders neutres en place ; à remplacer dans `public/assets/` en gardant le nom de fichier :
+
+| Fichier                                                                               | Usage                                       | Format conseillé                                                                              |
+| ------------------------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `portrait-placeholder.svg` (→ `.webp` possible, mettre à jour `PLACEHOLDER_PORTRAIT`) | portrait par défaut d'un nouveau personnage | 800 × 1000 px (ratio 4:5), fond sombre bleu nuit, silhouette neutre, sans visage identifiable |
+| _(à venir, étape 4)_ `nexus-device`                                                   | habillage du dispositif NEXUS               | SVG de préférence ; sinon 1024 × 1024 px PNG transparent                                      |
+| _(facultatif)_ `system-icon.webp`                                                     | icône du système dans l'écran Setup         | 512 × 512 px                                                                                  |
+
+Les portraits des personnages se choisissent dans Foundry (⚙ puis clic sur le portrait) : ratio 4:5 recommandé, ≥ 600 × 750 px.
 
 ## Organisation
 
 ```
 public/          manifeste + traductions (copiés tels quels dans dist/)
 src/system.ts    point d'entrée (hook init)
-src/domain/      règles pures, testées (étape 2+)
-src/foundry/     modèles de données, fiches, applications
+src/domain/      règles pures et testées (attributs, archétypes, profil)
+src/foundry/     modèle character, fiche, fenêtre catalogue, hôte React
 src/ui/          composants React
 src/styles/      thème CSS (variables --nx-*, tout sous .nexus)
 scripts/         outillage (jonction Foundry)

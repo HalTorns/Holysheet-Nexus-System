@@ -1,13 +1,41 @@
 {
   "TYPES": {
-    "Actor": { "character": "Personnage" }
+    "Actor": {
+      "character": "Personnage"
+    }
   },
   "NEXUS": {
     "Sheet": {
       "Title": "Fiche de personnage",
       "Age": "Âge",
+      "Years": "ans",
       "Origin": "Origine",
-      "Placeholder": "Fiche complète à venir (étape 3)."
+      "Archetype": "Archétype",
+      "Specialization": "Spécialisation",
+      "Profile": "Profil NEXUS"
+    },
+    "Edit": {
+      "Open": "Modifier la fiche",
+      "Name": "Nom",
+      "Portrait": "Changer le portrait",
+      "Ranking": "Classement des attributs",
+      "RankingHint": "Flèches : se déplacer · Alt + flèches ou boutons : changer de rang",
+      "MoveUp": "Monter",
+      "MoveDown": "Descendre",
+      "Save": "Enregistrer",
+      "Cancel": "Annuler",
+      "Conflict": "Cette fiche a été modifiée entre-temps sur les mêmes champs. Annulez puis recommencez l'édition."
+    },
+    "Catalog": {
+      "Title": "Catalogue NEXUS",
+      "Open": "Catalogue NEXUS",
+      "Search": "Rechercher une spécialisation…",
+      "Archetype": "Archétype",
+      "AllArchetypes": "Tous les archétypes",
+      "Dominant": "Dominant",
+      "AllDominants": "Tous les attributs",
+      "Description": "Description",
+      "Empty": "Aucune spécialisation ne correspond."
     }
   }
 }
