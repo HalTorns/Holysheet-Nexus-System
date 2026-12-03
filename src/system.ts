@@ -1,4 +1,5 @@
 import "./styles/theme.css";
+import { addCatalogButton, openCatalog } from "./foundry/applications/catalog";
 import { CharacterData } from "./foundry/models/character.model";
 import { CharacterSheet } from "./foundry/sheets/character-sheet";
 
@@ -10,4 +11,10 @@ Hooks.once("init", () => {
     makeDefault: true,
     label: "NEXUS.Sheet.Title"
   });
+
+  (game as { nexus?: unknown }).nexus = { openCatalog };
 });
+
+Hooks.on("renderActorDirectory", (_app: unknown, element: HTMLElement) =>
+  addCatalogButton(element)
+);
