@@ -1,6 +1,6 @@
 {
   "name": "nexus-system",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "Système Foundry VTT natif « Nexus System » pour le JDR Le Voile.",

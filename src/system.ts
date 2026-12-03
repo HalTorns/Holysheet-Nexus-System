@@ -2,6 +2,7 @@ import "./styles/theme.css";
 import { addCatalogButton, openCatalog } from "./foundry/applications/catalog";
 import { mountHud, registerHudClientSetting, renderHud } from "./foundry/hud";
 import { CharacterData } from "./foundry/models/character.model";
+import { ObjectData } from "./foundry/models/object.model";
 import {
   ensureStore,
   onLaunch,
@@ -10,6 +11,7 @@ import {
   setHudRefresh
 } from "./foundry/services/nexus.service";
 import { CharacterSheet } from "./foundry/sheets/character-sheet";
+import { ObjectSheet } from "./foundry/sheets/object-sheet";
 
 Hooks.once("init", () => {
   CONFIG.Actor.dataModels.character = CharacterData;
@@ -18,6 +20,13 @@ Hooks.once("init", () => {
     types: ["character"],
     makeDefault: true,
     label: "NEXUS.Sheet.Title"
+  });
+
+  CONFIG.Item.dataModels.object = ObjectData;
+  foundry.applications.apps.DocumentSheetConfig.registerSheet(Item, "nexus", ObjectSheet, {
+    types: ["object"],
+    makeDefault: true,
+    label: "NEXUS.Object.Title"
   });
 
   // État public du HUD : réglage monde (écrit par le MJ) ; chaque changement rafraîchit tous les HUD.

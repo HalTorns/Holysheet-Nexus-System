@@ -1,4 +1,5 @@
 import type { CharacterData } from "../foundry/models/character.model";
+import type { ObjectData } from "../foundry/models/object.model";
 import type { NexusOutcome } from "../domain/nexus-engine";
 import type { HudState } from "../foundry/services/hud-state";
 import type { NexusRequest } from "../foundry/services/requests";
@@ -6,6 +7,7 @@ import type { NexusRequest } from "../foundry/services/requests";
 declare module "fvtt-types/configuration" {
   interface DataModelConfig {
     Actor: { character: typeof CharacterData };
+    Item: { object: typeof ObjectData };
   }
 
   interface FlagConfig {

@@ -238,6 +238,7 @@
 }
 
 .nexus .nexus-field input,
+.nexus .nexus-field textarea,
 .nexus .nexus-catalog input,
 .nexus .nexus-catalog select {
   background: var(--nx-interactive);
@@ -508,4 +509,29 @@
   height: 1rem;
   clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%);
   background: var(--nx-inactive);
+}
+
+/* ---------- Fiche d'objet : image | identité, description pleine largeur ---------- */
+.nexus .nexus-sheet__body.nexus-object {
+  grid-template-columns: minmax(120px, 0.7fr) minmax(200px, 1.3fr);
+}
+@container (max-width: 480px) {
+  .nexus .nexus-sheet__body.nexus-object {
+    grid-template-columns: 1fr;
+  }
+}
+.nexus .nexus-object__image {
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.nexus .nexus-object__description {
+  grid-column: 1 / -1;
+}
+.nexus .nexus-object__text {
+  white-space: pre-wrap;
+  margin: 0.25rem 0 0;
+}
+.nexus .nexus-field textarea {
+  resize: vertical;
+  font: inherit;
 }

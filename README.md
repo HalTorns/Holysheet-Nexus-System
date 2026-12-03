@@ -95,6 +95,14 @@ Garanties et limites :
 
 Règle d'intégrité : `CharacterData.validateJoint` refuse toute création ou mise à jour (même partielle, par macro) qui laisserait deux rangs identiques ; Foundry affiche l'erreur et n'enregistre rien.
 
+## Objets
+
+Onglet **Objets → Créer un objet**, type _Objet_. La fiche reprend la charte NEXUS : image, nom, quantité (entier ≥ 0, 1 par défaut) et description (texte simple, retours à la ligne conservés).
+
+- ⚙ ouvre l'édition ; un clic sur l'image ouvre le sélecteur d'images de Foundry (image par défaut : le sac de Foundry).
+- Un **Propriétaire** peut modifier l'objet ; un **Observateur** le consulte en lecture seule.
+- L'enregistrement n'envoie que les champs modifiés. Pas encore d'inventaire sur la fiche de personnage.
+
 ## Assets graphiques à produire (ChatGPT)
 
 Placeholders neutres en place ; à remplacer dans `public/assets/` en gardant le nom de fichier :
@@ -113,7 +121,7 @@ Les portraits des personnages se choisissent dans Foundry (⚙ puis clic sur le 
 public/          manifeste + traductions (copiés tels quels dans dist/)
 src/system.ts    point d'entrée (hook init)
 src/domain/      règles pures et testées (attributs, archétypes, profil, moteur D100)
-src/foundry/     modèle character, fiche, fenêtre catalogue, module NEXUS (HUD), service de jet
+src/foundry/     modèles character et object, fiches, fenêtre catalogue, module NEXUS (HUD), service de jet
 src/ui/          composants React
 src/styles/      thème CSS (variables --nx-*, tout sous .nexus)
 scripts/         outillage (jonction Foundry, archive zip)
