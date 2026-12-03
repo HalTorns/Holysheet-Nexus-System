@@ -1,6 +1,7 @@
 import type { CharacterData } from "../foundry/models/character.model";
 import type { NexusOutcome } from "../domain/nexus-engine";
-import type { NexusRequest, PublicRequest } from "../foundry/services/requests";
+import type { HudState } from "../foundry/services/hud-state";
+import type { NexusRequest } from "../foundry/services/requests";
 
 declare module "fvtt-types/configuration" {
   interface DataModelConfig {
@@ -9,13 +10,12 @@ declare module "fvtt-types/configuration" {
 
   interface FlagConfig {
     JournalEntry: { nexus: { store?: boolean; requests?: Record<string, NexusRequest> } };
-    User: {
-      nexus: {
-        requests?: Record<string, PublicRequest>;
-        activations?: Record<string, number>;
-        seen?: Record<string, boolean>;
-      };
-    };
+    User: { nexus: { launch?: { armId: string; at: number } } };
     ChatMessage: { nexus: { requestId?: string; outcome?: NexusOutcome } };
+  }
+
+  interface SettingConfig {
+    "nexus.hud": HudState;
+    "nexus.hudCollapsed": boolean;
   }
 }

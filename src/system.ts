@@ -1,20 +1,13 @@
 import "./styles/theme.css";
 import { addCatalogButton, openCatalog } from "./foundry/applications/catalog";
-import {
-  addGMPanelButton,
-  openGMPanel,
-  openPlayerDialog,
-  openUnseenDialogs,
-  refreshNexusWindows
-} from "./foundry/applications/nexus";
+import { mountHud, registerHudClientSetting, renderHud } from "./foundry/hud";
 import { CharacterData } from "./foundry/models/character.model";
 import {
-  SOCKET,
-  isSeen,
   ensureStore,
-  onActivation,
-  resumeActivations,
-  type SocketMessage
+  onLaunch,
+  registerHudSetting,
+  resumeLaunches,
+  setHudRefresh
 } from "./foundry/services/nexus.service";
 import { CharacterSheet } from "./foundry/sheets/character-sheet";
 
@@ -27,49 +20,41 @@ Hooks.once("init", () => {
     label: "NEXUS.Sheet.Title"
   });
 
-  (game as { nexus?: unknown }).nexus = { openCatalog, openGMPanel };
+  // État public du HUD : réglage monde (écrit par le MJ) ; chaque changement rafraîchit tous les HUD.
+  registerHudSetting(() => renderHud());
+  setHudRefresh(renderHud);
+  registerHudClientSetting();
+
+  (game as { nexus?: unknown }).nexus = { openCatalog };
 });
 
 Hooks.once("ready", async () => {
-  // Le socket ne transporte que des identifiants ; les données viennent des flags.
-  game.socket?.on(SOCKET, (message: SocketMessage) => {
-    if (
-      message?.type === "open" &&
-      message.userId === game.user?.id &&
-      !isSeen(message.requestId)
-    ) {
-      openPlayerDialog(message.requestId);
-    }
-  });
-  openUnseenDialogs();
+  mountHud();
   await ensureStore().catch(console.error);
-  await resumeActivations().catch(console.error);
+  await resumeLaunches().catch(console.error);
+  renderHud();
 });
 
-// Activation : le joueur écrit ses propres flags ; l'auteur `userId` est attribué par le serveur.
+// Lancement : le joueur écrit son propre User ; l'auteur `userId` est attribué par le serveur.
 Hooks.on(
   "updateUser",
   (user: User.Implementation, changes: object, _options: unknown, userId: string) => {
-    const activations = (changes as { flags?: { nexus?: { activations?: object } } }).flags?.nexus
-      ?.activations;
-    if (game.user?.isGM && activations && user.id === userId) {
-      for (const requestId of Object.keys(activations)) void onActivation(requestId, userId);
-    }
-    refreshNexusWindows();
+    const launched = (changes as { flags?: { nexus?: { launch?: { armId?: string } } } }).flags
+      ?.nexus?.launch?.armId;
+    if (game.user?.isGM && launched && user.id === userId) void onLaunch(launched, userId);
+    renderHud(); // personnage assigné, connexion…
   }
 );
 
 for (const hook of [
   "updateJournalEntry",
-  "createActor",
   "updateActor",
-  "deleteActor",
-  "userConnected"
+  "userConnected",
+  "controlToken"
 ] as const) {
-  Hooks.on(hook, () => refreshNexusWindows());
+  Hooks.on(hook, () => renderHud());
 }
 
-Hooks.on("renderActorDirectory", (_app: unknown, element: HTMLElement) => {
-  addCatalogButton(element);
-  addGMPanelButton(element);
-});
+Hooks.on("renderActorDirectory", (_app: unknown, element: HTMLElement) =>
+  addCatalogButton(element)
+);

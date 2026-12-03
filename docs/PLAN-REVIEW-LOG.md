@@ -112,3 +112,20 @@ Preuves : typecheck, lint, format, 41 tests, build, archive OK ; scénarios Foun
 **Vérification des corrections du round 2 (sous-agent Claude, contexte neuf) : APPROVED.** Un constat low facultatif : la boucle de reprise utilisait un instantané pris avant ses `await`, ce qui pouvait donner un doublon de chat très improbable. **Accepté** : l'enregistrement est relu à chaque itération.
 
 Budget de 2 rounds atteint. Aucun constat ouvert. Codex n'a relu ni le round 2 ni cette dernière correction (quota épuisé).
+
+## Refonte — module de jet NEXUS permanent (2026-12-03)
+
+Décision de HalTorns : le flux « demande MJ → fenêtre joueur » est remplacé par un module permanent. Le MJ règle et arme le jet ; le premier qui clique lance avec son personnage. Les bonus archétype et spécialisation deviennent indépendants. Base : `15df9dc`.
+
+Rôles : constructeur = Claude Code ; inspecteur = sous-agent Claude en contexte neuf. **Codex n'a pas relu** : son quota est épuisé jusqu'en milieu d'après-midi, et HalTorns a demandé de passer en Claude seul.
+
+### Relecture Claude : REVISE
+
+- high : la vérification du lancement et le passage « en cours » étaient deux écritures séparées. Un réarmement intercalé laissait le HUD bloqué. **Accepté** : `startRoll(state, armId, …)` vérifie et désarme dans une seule transition `mutateHud`, avant l'instantané. Testé (unitaire + en jeu : réarmement immédiat après un clic → nouvel armement intact, 1 message, rien de bloqué).
+- high : avec plusieurs MJ, deux écrivains du HUD pouvaient s'écraser et réarmer un jet en cours. **Accepté** : un seul écrivain, le MJ qui a armé tant qu'il est connecté, sinon le MJ actif (`canEditHud`). Non testé en jeu : le monde de test n'a qu'un MJ.
+- medium : un MJ autre que celui qui a armé restait bloqué en attente après « Lancer ». **Accepté** : son bouton est grisé, et `launch()` lève une erreur explicite.
+- medium : un lancement refusé (personnage non possédé) bloquait les autres joueurs. **Accepté** : le refus est mémorisé, puis le lancement suivant en attente est traité. Le bouton du joueur refusé se libère au bout de 5 s avec un avertissement. Testé en jeu.
+- low : un message pouvait être doublé après une coupure entre le message et son marqueur. **Accepté** : on vérifie qu'aucun message ne porte déjà ce `requestId` avant de poster.
+- low : l'avertissement « Jet interrompu » n'apparaissait qu'au rendu suivant. **Accepté** : le HUD est rafraîchi à la fin de chaque traitement.
+
+Preuves : typecheck, lint, format, 43 tests, build OK. Foundry 14.371 avec MJ et 2 joueurs (3 contextes) : scénario complet rejoué, plus les scénarios de la relecture, sans erreur console hors des refus attendus. **Les corrections n'ont pas été relues par un second agent.**
