@@ -15,7 +15,7 @@ export function NexusDevicePreview() {
     setRun((n) => n + 1);
   };
 
-  // Courte fluctuation avant le résultat ; minuteur annulé si l'on rejoue ou ferme.
+  // Court chenillard d'attente avant le résultat ; minuteur annulé si l'on rejoue ou ferme.
   useEffect(() => {
     if (!run) return;
     const timer = window.setTimeout(() => setPhase("result"), 800);

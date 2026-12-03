@@ -366,11 +366,11 @@ Créer un composant SVG vu de face : boîtier hexagonal métallique sombre, cinq
 
 - Attente : cinq cellules éteintes, noyau faiblement bleuté.
 - Activation : le joueur clique sur le bouton ; le système attend le résultat autorisé.
-- Fluctuation : les cinq cellules clignotent indépendamment, s'allument et s'éteignent de manière irrégulière.
-- Stabilisation : une fois le résultat reçu, ralentir le clignotement et verrouiller progressivement les cellules dans leur état final, dans le sens horaire à partir du haut.
+- Fluctuation (décision HalTorns 2026-12-03) : chenillard circulaire, les cellules s'allument et s'éteignent l'une après l'autre dans le sens horaire à partir du haut.
+- Stabilisation : une fois le résultat reçu, le chenillard tourne environ 3 secondes en ralentissant, puis les cellules se verrouillent dans leur état final, dans le sens horaire à partir du haut (150 ms par cellule).
 - Révélation : exactement 1 à 5 cellules restent allumées avec la couleur du résultat ; afficher son libellé et sa signification sous le dispositif.
 
-Durée cible après réception du résultat : 2 à 3 secondes. Les cellules éteintes restent sombres. Le D100 et le seuil restent masqués dans l'interface joueur. Le noyau peut afficher le nombre de cellules (et jamais le D100 par défaut). Le son est facultatif, désactivable et non nécessaire à la compréhension. Respecter `prefers-reduced-motion` et éviter les éclairs intenses ou les clignotements plein écran ; prévoir révélation immédiate. Nettoyer les animations à la fermeture de la fenêtre.
+Durée après réception du résultat : environ 3,75 secondes (3 s de chenillard, puis le verrouillage). Les cellules éteintes restent sombres. Le D100 et le seuil restent masqués dans l'interface joueur. Le noyau peut afficher le nombre de cellules (et jamais le D100 par défaut). Le son est facultatif, désactivable et non nécessaire à la compréhension. Respecter `prefers-reduced-motion` et éviter les éclairs intenses ou les clignotements plein écran ; prévoir révélation immédiate. Nettoyer les animations à la fermeture de la fenêtre.
 
 L'animation ne détermine jamais le hasard. Prévoir une prévisualisation des cinq résultats déterministes pour tester le composant sans jet réel.
 
@@ -383,7 +383,7 @@ L'animation ne détermine jamais le hasard. Prévoir une prévisualisation des c
 3. Le MJ **arme** le jet. Le premier utilisateur qui clique sur « Lancer le test » le lance ; le bouton est alors grisé pour tous jusqu'à ce que le MJ réarme. Modifier le réglage ne réarme pas. Il n'y a pas de jet réservé à un joueur précis.
 4. Le jet se base sur **celui qui clique**. Pour un joueur, c'est son personnage assigné (Configuration du joueur > Personnage) : maîtrise de l'attribut choisi, plus les bonus cochés par le MJ, sans vérification sur la fiche. Pour le MJ, c'est le personnage du jeton contrôlé. Sans personnage, le bouton est désactivé et le module explique pourquoi.
 5. Le client MJ autoritaire (celui qui a armé) valide le lancement et les droits, prend un instantané, tire le D100, persiste le résultat puis publie le résultat public. Le premier lancement accepté désarme : les suivants sont refusés.
-6. Le dispositif de **tous** les modules révèle le résultat en 2 à 3 s. Un message NEXUS est ensuite créé dans le chat, avec le personnage, l'attribut et le résultat, sans D100 ni seuil.
+6. Le dispositif de **tous** les modules révèle le résultat en ≈ 3,75 s (voir §9). Un message NEXUS est ensuite créé dans le chat, avec le personnage, l'attribut et le résultat, sans D100 ni seuil.
 7. Le MJ voit dans son module le seuil de chaque personnage de joueur pour le réglage courant, puis le D100 et le seuil du jet tiré.
 
 ### État et persistance
