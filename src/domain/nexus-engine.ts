@@ -52,13 +52,10 @@ export interface NexusCheck {
   specializationApplicable: boolean;
 }
 
-/** Maîtrise × 10, +10 archétype, +10 spécialisation (qui exige l'archétype). 10 à 70. */
+/** Maîtrise × 10, +10 archétype, +10 spécialisation, bonus indépendants (décision HalTorns 2026-12-03). 10 à 70. */
 export function calculateThreshold(check: NexusCheck): number {
   if (!Number.isInteger(check.mastery) || check.mastery < 1 || check.mastery > 5) {
     throw new Error("Maîtrise invalide");
-  }
-  if (check.specializationApplicable && !check.archetypeApplicable) {
-    throw new Error("La spécialisation exige un archétype compatible");
   }
   return (
     check.mastery * 10 +

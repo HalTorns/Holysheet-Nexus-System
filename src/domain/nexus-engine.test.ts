@@ -47,10 +47,10 @@ describe("calculateThreshold", () => {
     ).toBe(70);
   });
 
-  it("refuse une spécialisation sans archétype et une maîtrise invalide", () => {
-    expect(() =>
+  it("accepte la spécialisation sans l'archétype (bonus indépendants) et refuse une maîtrise invalide", () => {
+    expect(
       calculateThreshold({ mastery: 3, archetypeApplicable: false, specializationApplicable: true })
-    ).toThrow();
+    ).toBe(40);
     for (const mastery of [0, 6, 2.5, NaN])
       expect(() =>
         calculateThreshold({

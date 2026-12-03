@@ -291,7 +291,7 @@ Le MJ demande un jet uniquement lorsqu'une action est incertaine et porte un enj
 | Archétype | +10 | Domaine général compatible avec l'action |
 | Spécialisation | +10 | Domaine précis compatible avec l'action |
 
-Si la spécialisation est applicable, son archétype l'est aussi. L'interface coche alors automatiquement les deux ; décocher l'archétype désactive également la spécialisation. Ne pas appliquer ces bonus automatiquement à toutes les actions utilisant un attribut du trio. Le MJ juge la compatibilité avec l'action décrite. Un jet peut utiliser n'importe lequel des cinq attributs.
+**Décision HalTorns (2026-12-03) : les deux bonus sont indépendants.** Le MJ peut cocher la spécialisation sans l'archétype (et inversement) ; chaque case ajoute +10, maximum 70. Il n'y a aucune vérification de compatibilité sur la fiche du lanceur : si le MJ a coché, le bonus s'applique. Ne pas appliquer ces bonus automatiquement à toutes les actions utilisant un attribut du trio. Le MJ juge la compatibilité avec l'action décrite. Un jet peut utiliser n'importe lequel des cinq attributs.
 
 Seuil minimal 10, maximum 70. Pas de modificateur de difficulté chiffré, de bonus d'équipement ou de talent dans cette V1. La gravité des conséquences est narrative.
 
@@ -307,9 +307,6 @@ export interface NexusCheck {
 export function calculateThreshold(check: NexusCheck): number {
   if (!Number.isInteger(check.mastery) || check.mastery < 1 || check.mastery > 5) {
     throw new Error('Maîtrise invalide');
-  }
-  if (check.specializationApplicable && !check.archetypeApplicable) {
-    throw new Error('La spécialisation exige un archétype compatible');
   }
   return check.mastery * 10 +
     (check.archetypeApplicable ? 10 : 0) +
@@ -377,23 +374,25 @@ Durée cible après réception du résultat : 2 à 3 secondes. Les cellules éte
 
 L'animation ne détermine jamais le hasard. Prévoir une prévisualisation des cinq résultats déterministes pour tester le composant sans jet réel.
 
-## 10. Flux MJ → joueur
+## 10. Flux de jet : module NEXUS permanent
 
-1. Le joueur décrit une action.
-2. Le MJ ouvre `NexusGMPanel` depuis un bouton du système, choisit le personnage et le destinataire autorisé.
-3. Le MJ renseigne l'action, sélectionne un attribut et coche les bonus applicables. Les valeurs sont lues depuis l'Actor ; aucun champ de saisie du seuil.
-4. Le panneau affiche automatiquement le seuil et, facultativement, la distribution des résultats. Le MJ envoie une demande contenant un instantané des paramètres.
-5. Le joueur reçoit une fenêtre affichant l'action, l'attribut, les domaines mobilisés et le bouton « Activer le NEXUS ». Il ne modifie aucun paramètre.
-6. Le clic envoie une demande d'activation. Le client MJ autoritaire valide l'état et les droits, calcule le D100 et persiste le résultat.
-7. Le résultat public est transmis au joueur ; l'animation le révèle. Le MJ peut interpréter les conséquences ; un message public est créé dans le chat avec le personnage, l'action et le résultat.
+**Décision HalTorns (2026-12-03)** : remplace le flux « demande MJ → fenêtre joueur ciblée » de la V1 initiale.
+
+1. Un module NEXUS reste affiché en permanence chez tous les utilisateurs (en bas à gauche, repliable). Il contient le réglage du jet, le dispositif NEXUS et le bouton « Lancer le test ».
+2. Seul le MJ actif règle le jet : l'attribut (un des cinq) et deux cases indépendantes, Archétype et Spécialisation. Les joueurs voient ce réglage en lecture seule. Il n'y a pas de champ « action » : l'action se décrit à l'oral ou dans le chat.
+3. Le MJ **arme** le jet. Le premier utilisateur qui clique sur « Lancer le test » le lance ; le bouton est alors grisé pour tous jusqu'à ce que le MJ réarme. Modifier le réglage ne réarme pas. Il n'y a pas de jet réservé à un joueur précis.
+4. Le jet se base sur **celui qui clique**. Pour un joueur, c'est son personnage assigné (Configuration du joueur > Personnage) : maîtrise de l'attribut choisi, plus les bonus cochés par le MJ, sans vérification sur la fiche. Pour le MJ, c'est le personnage du jeton contrôlé. Sans personnage, le bouton est désactivé et le module explique pourquoi.
+5. Le client MJ autoritaire (celui qui a armé) valide le lancement et les droits, prend un instantané, tire le D100, persiste le résultat puis publie le résultat public. Le premier lancement accepté désarme : les suivants sont refusés.
+6. Le dispositif de **tous** les modules révèle le résultat en 2 à 3 s. Un message NEXUS est ensuite créé dans le chat, avec le personnage, l'attribut et le résultat, sans D100 ni seuil.
+7. Le MJ voit dans son module le seuil de chaque personnage de joueur pour le réglage courant, puis le D100 et le seuil du jet tiré.
 
 ### État et persistance
 
 ```ts
-type RequestStatus = 'pending' | 'resolving' | 'resolved' | 'cancelled';
+type RequestStatus = 'resolving' | 'resolved'; // un jet n'existe qu'une fois lancé ; « annuler » = désarmer ou réarmer
 ```
 
-Le brouillon est local au panneau MJ. Une demande persistée conserve un identifiant unique, le UUID de l'Actor, l'identifiant du joueur, celui du MJ créateur, la description d'action, l'attribut, la maîtrise, les identifiants d'archétype et de spécialisation, les bonus, le seuil, les dates, le statut et, après résolution, le D100 et le résultat. Utiliser l'instantané, pas les statistiques actuelles si elles ont été modifiées depuis l'envoi.
+L'état public du module (réglage, armement, lanceur en cours, résultat public) est un réglage monde écrit par le MJ seulement. Un jet persisté conserve l'identifiant de l'armement, le UUID de l'Actor, l'identifiant du lanceur, celui du MJ qui a armé, l'attribut, la maîtrise, les identifiants d'archétype et de spécialisation, les bonus, le seuil, les dates, le statut et, après résolution, le D100 et le résultat. Utiliser l'instantané, pas les statistiques actuelles si elles ont été modifiées depuis l'envoi.
 
 Utiliser un document ou un stockage natif Foundry réellement réservé au MJ pour les paramètres privés, par exemple un JournalEntry sans droits joueurs (tester la confidentialité effective) et des données publiques minimales séparées. Ne pas mettre le seuil ni le D100 dans les flags d'un Actor accessible aux joueurs ou dans un message public. Un masquage CSS ne protège pas des données.
 
@@ -440,7 +439,7 @@ Prévoir les commandes `npm run dev`, `npm run build`, `npm run typecheck`, `npm
 
 - Vérifier les 120 permutations d'attributs : exactement 10 archétypes (12 permutations chacun), 30 spécialisations (4 permutations chacune). L'échange des rangs 3 et 4 ne modifie pas le profil ; l'échange de 5 et 4 modifie la spécialisation au sein du même trio.
 - Refuser un attribut absent, inconnu, non entier, hors limites ou dupliqué. Vérifier l'unicité des IDs et la correspondance des dominants avec leur trio dans le catalogue.
-- Tester les sept seuils, les bonus applicables et le rejet d'une spécialisation sans archétype compatible.
+- Tester les sept seuils et les bonus applicables, y compris la spécialisation sans archétype (bonus indépendants).
 - Tester chacune des 100 valeurs du D100 pour chacun des sept seuils (700 cas) et vérifier les distributions du tableau. Tester notamment 1, 10, 11, 90, 91 et 100, ainsi que les limites de réussite/compromis.
 - Tester la correspondance entre résultat, nombre de cellules et couleur, indépendamment de l'animation.
 
@@ -468,7 +467,7 @@ Prévoir les commandes `npm run dev`, `npm run build`, `npm run typecheck`, `npm
 
 Pas de talents signatures ou universels dans cette V1 ; aucun effet de spécialisation autre que le bonus proposé. Pas de volonté, jauges physique/mentale/résonance, séquence génétique, niveaux, XP, fiche d'identité narrative, règles de blessures, combat détaillé, mutations, inventaire personnalisé ou mini-jeux. Les fonctionnalités natives de Foundry restent disponibles lorsqu'elles sont pertinentes. Le Voile et l'histoire de la campagne ne sont pas encodés dans le moteur.
 
-Décisions techniques proposées et non imposées initialement : React/Vite, organisation du dépôt, mode édition séparé, catalogue filtrable, autorité MJ, stockage privé, tests automatisés. Décision de règle proposée : bonus archétype et spécialisation cumulables pour conserver le maximum de 70, spécialisation conditionnée par la compatibilité de l'archétype. Si l'on préfère un unique bonus partagé de +10, le plafond devient 60 : modifier `calculateThreshold`, les tests et le panneau MJ en conséquence. Les mini-descriptions peuvent être ajustées sans changer la logique du référentiel.
+Décisions techniques proposées et non imposées initialement : React/Vite, organisation du dépôt, mode édition séparé, catalogue filtrable, autorité MJ, stockage privé, tests automatisés. Décision de règle (validée par HalTorns le 2026-12-03) : bonus archétype et spécialisation cumulables et indépendants, maximum 70. Si l'on préfère un unique bonus partagé de +10, le plafond devient 60 : modifier `calculateThreshold`, les tests et le panneau MJ en conséquence. Les mini-descriptions peuvent être ajustées sans changer la logique du référentiel.
 
 Cette spécification n'est pas un système déjà compilé. La compatibilité du boilerplate, le cycle de vie React, la confidentialité du stockage et le flux multijoueur doivent être validés sur une installation Foundry V14 réelle avant publication.
 
