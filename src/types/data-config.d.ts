@@ -17,5 +17,6 @@ declare module "fvtt-types/configuration" {
   interface SettingConfig {
     "nexus.hud": HudState;
     "nexus.hudCollapsed": boolean;
+    "nexus.deviceAnimation": "always" | "auto" | "never";
   }
 }

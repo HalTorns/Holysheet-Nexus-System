@@ -37,6 +37,15 @@
       "Description": "Description",
       "Empty": "Aucune spécialisation ne correspond."
     },
+    "Settings": {
+      "Animation": {
+        "Name": "Animation du dispositif NEXUS",
+        "Hint": "Toujours : le chenillard est joué même si Windows ou le navigateur demande de réduire les animations. Automatique : suit cette préférence. Jamais : résultat affiché immédiatement.",
+        "Always": "Toujours",
+        "Auto": "Automatique (préférence du système)",
+        "Never": "Jamais"
+      }
+    },
     "Hud": {
       "Attribute": "Attribut",
       "Archetype": "Archétype",

@@ -24,6 +24,19 @@ export function registerHudClientSetting() {
     type: Boolean,
     default: false
   });
+  game.settings?.register("nexus", "deviceAnimation", {
+    name: "NEXUS.Settings.Animation.Name",
+    hint: "NEXUS.Settings.Animation.Hint",
+    scope: "client",
+    config: true,
+    type: String,
+    choices: {
+      always: "NEXUS.Settings.Animation.Always",
+      auto: "NEXUS.Settings.Animation.Auto",
+      never: "NEXUS.Settings.Animation.Never"
+    },
+    default: "always"
+  });
 }
 
 /** HUD NEXUS toujours affiché, au-dessus de la liste des joueurs (repliable). */
