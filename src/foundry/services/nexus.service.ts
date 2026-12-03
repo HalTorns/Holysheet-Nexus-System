@@ -62,7 +62,7 @@ async function publish(request: NexusRequest) {
 
 // ---------- MJ : création, annulation, résolution ----------
 export interface RequestInput {
-  actor: Actor.Implementation;
+  actor: Actor.Stored;
   recipientId: string;
   action: string;
   attribute: Attribute;
@@ -92,7 +92,7 @@ export async function createRequest(input: RequestInput) {
     id: foundry.utils.randomID(),
     actorUuid: input.actor.uuid,
     actorName: input.actor.name,
-    recipientId: recipient.id,
+    recipientId: input.recipientId,
     gmId: gm.id,
     action,
     attribute: input.attribute,
@@ -134,7 +134,7 @@ export async function handleActivation(requestId: string, authorId: string) {
     const request = readRequests()[requestId]; // relecture de l'état persisté
     if (!request || request.gmId !== game.user.id) return; // seul le MJ créateur fait autorité
     const author = game.users?.get(authorId);
-    const actor = (await fromUuid(request.actorUuid)) as Actor.Implementation | null;
+    const actor = (await fromUuid(request.actorUuid)) as Actor.Stored | null;
     const error = activationError(
       request,
       authorId,
@@ -186,7 +186,7 @@ const escape = (text: string) =>
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!
   );
 
-async function postChat(request: NexusRequest, actor: Actor.Implementation | null) {
+async function postChat(request: NexusRequest, actor: Actor.Stored | null) {
   const info = OUTCOME_INFO[request.outcome!];
   const cells = [0, 1, 2, 3, 4]
     .map(
@@ -196,7 +196,7 @@ async function postChat(request: NexusRequest, actor: Actor.Implementation | nul
     .join("");
   // Message NEXUS dédié (pas Roll.toMessage) : ni D100 ni seuil.
   await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker(actor ? { actor } : { alias: request.actorName }),
+    speaker: actor ? ChatMessage.getSpeaker({ actor }) : { alias: request.actorName },
     content: `<div class="nexus nexus-chat">
   <header class="nexus-mono">NEXUS · ${escape(ATTRIBUTE_INFO[request.attribute].name)}</header>
   <p class="nexus-chat__action">${escape(request.action)}</p>

@@ -1,9 +1,9 @@
 import { createElement } from "react";
 import { ArchetypeCatalog } from "../../ui/ArchetypeCatalog";
 import { localize } from "../../i18n";
-import { ReactHost } from "../react-host";
+import { ReactApplication } from "./react-application";
 
-export class CatalogApplication extends foundry.applications.api.ApplicationV2 {
+export class CatalogApplication extends ReactApplication {
   static DEFAULT_OPTIONS = {
     id: "nexus-catalog",
     classes: ["nexus", "nexus-catalog-window"],
@@ -11,23 +11,8 @@ export class CatalogApplication extends foundry.applications.api.ApplicationV2 {
     window: { title: "NEXUS.Catalog.Title", resizable: true }
   };
 
-  #host = new ReactHost();
-
-  override async _renderHTML(
-    ...args: Parameters<foundry.applications.api.ApplicationV2["_renderHTML"]>
-  ) {
-    return args[0];
-  }
-
-  override _replaceHTML(
-    ...args: Parameters<foundry.applications.api.ApplicationV2["_replaceHTML"]>
-  ) {
-    this.#host.render(args[1], createElement(ArchetypeCatalog));
-  }
-
-  override _onClose(...args: Parameters<foundry.applications.api.ApplicationV2["_onClose"]>) {
-    this.#host.unmount();
-    return super._onClose(...args);
+  protected content() {
+    return createElement(ArchetypeCatalog);
   }
 }
 
