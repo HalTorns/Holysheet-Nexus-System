@@ -74,8 +74,18 @@ async function writeRequest(request: NexusRequest) {
 // ---------- MJ : réglage et armement ----------
 export const isActiveGM = () => !!game.user?.isGM && game.users?.activeGM?.id === game.user.id;
 
+/**
+ * Un seul écrivain du HUD : le MJ qui a armé tant qu'il est connecté, sinon le MJ actif.
+ * (Deux MJ qui écrivent l'objet entier s'écraseraient, et pourraient réarmer un jet en cours.)
+ */
+export function canEditHud() {
+  if (!game.user?.isGM) return false;
+  const { gmId } = readHud();
+  return gmId && game.users?.get(gmId)?.active ? gmId === game.user.id : isActiveGM();
+}
+
 function requireActiveGM() {
-  if (!isActiveGM()) throw new Error("Seul le MJ actif règle et arme le NEXUS");
+  if (!canEditHud()) throw new Error("Un autre MJ pilote le NEXUS");
 }
 
 export async function updateSetup(patch: SetupPatch) {
@@ -112,13 +122,20 @@ export async function launch() {
   const user = game.user;
   if (!user || launchError(hud, hud.armId)) return;
   if (!rollerActor(user)) throw new Error("Aucun personnage pour lancer ce jet");
-  if (user.isGM) return onLaunch(hud.armId, user.id!); // le MJ lance localement
+  if (user.isGM) {
+    if (hud.gmId !== user.id) throw new Error("Seul le MJ qui a armé le jet peut le lancer en MJ");
+    return onLaunch(hud.armId, user.id!); // le MJ lance localement
+  }
   if (!game.users?.get(hud.gmId)?.active)
     throw new Error("Le MJ qui a armé le jet n'est pas connecté");
   await user.update({ flags: { nexus: { launch: { armId: hud.armId, at: Date.now() } } } });
 }
 
 const inFlight = new Set<string>(); // sérialisation par armement sur le MJ autoritaire
+
+let refreshHud = () => {};
+/** Le HUD s'abonne ici (évite une dépendance circulaire service ↔ HUD). */
+export const setHudRefresh = (fn: () => void) => void (refreshHud = fn);
 
 /**
  * Traite un lancement. `authorId` vient du serveur (hook updateUser) ou du MJ lui-même, jamais d'un payload.
@@ -129,14 +146,23 @@ async function handleLaunch(armId: string, authorId: string) {
   if (!game.user?.isGM || hud.gmId !== game.user.id || inFlight.has(armId)) return;
   inFlight.add(armId);
   try {
-    const refused = launchError(readHud(), armId); // relecture sous verrou
-    if (refused) return console.info(`NEXUS | lancement refusé (${authorId}) : ${refused}`);
     const author = game.users?.get(authorId);
     const actor = rollerActor(author);
     if (!author || !actor || !actor.testUserPermission(author, "OWNER")) {
-      return console.warn(`NEXUS | lancement refusé (${authorId}) : aucun personnage possédé`);
+      console.warn(`NEXUS | lancement refusé (${authorId}) : aucun personnage possédé`);
+      refused.add(`${armId}:${authorId}`);
+      return void queueMicrotask(() => void nextLaunch()); // le suivant en attente peut lancer
     }
-    const setup = readHud();
+    let setup!: HudState;
+    try {
+      // Vérification et désarmement atomiques sur l'état frais (le premier gagne).
+      await mutateHud((state) => {
+        setup = state;
+        return startRoll(state, armId, { userId: authorId, actorName: actor.name });
+      });
+    } catch (error) {
+      return console.info(`NEXUS | lancement refusé (${authorId}) : ${String(error)}`);
+    }
     const mastery = actor.system.attributes[setup.attribute] as Mastery;
     const { profile } = actor.system;
     const now = Date.now();
@@ -163,7 +189,6 @@ async function handleLaunch(armId: string, authorId: string) {
       updatedAt: now
     };
     await writeRequest(request);
-    await mutateHud((state) => startRoll(state, { userId: authorId, actorName: actor.name })); // grisé pour tous
     const roll = await new foundry.dice.Roll("1d100").evaluate({ allowInteractive: false });
     const total = roll.total;
     if (!Number.isInteger(total) || total! < 1 || total! > 100) {
@@ -180,7 +205,21 @@ async function handleLaunch(armId: string, authorId: string) {
     await deliver(resolved, REVEAL_MS);
   } finally {
     inFlight.delete(armId);
+    refreshHud(); // ex. afficher « Jet interrompu » sans attendre un autre rendu
   }
+}
+
+const refused = new Set<string>(); // `${armId}:${userId}` refusés (pas de personnage possédé)
+
+/** Traite le plus ancien lancement en attente pour l'armement courant (reprise, ou après un refus). */
+async function nextLaunch() {
+  const hud = readHud();
+  if (!hud.armed || hud.gmId !== game.user?.id) return;
+  const pending = (game.users?.contents ?? [])
+    .map((u) => ({ id: u.id!, launch: u.getFlag("nexus", "launch") }))
+    .filter((l) => l.launch?.armId === hud.armId && !refused.has(`${hud.armId}:${l.id}`))
+    .sort((a, b) => a.launch!.at - b.launch!.at);
+  if (pending[0]) await onLaunch(hud.armId, pending[0].id);
 }
 
 /** Publie le résultat public, puis poste le chat (après la révélation) s'il ne l'a pas encore été. */
@@ -235,13 +274,7 @@ export async function resumeLaunches() {
       inFlight.delete(id);
     }
   }
-  const hud = readHud();
-  if (!hud.armed || hud.gmId !== game.user.id) return;
-  const pending = (game.users?.contents ?? [])
-    .map((u) => ({ id: u.id!, launch: u.getFlag("nexus", "launch") }))
-    .filter((l) => l.launch?.armId === hud.armId)
-    .sort((a, b) => a.launch!.at - b.launch!.at);
-  if (pending[0]) await onLaunch(hud.armId, pending[0].id);
+  await nextLaunch();
 }
 
 /** Seuil privé du personnage de chaque joueur pour le réglage courant (affiché au MJ seulement). */
@@ -282,6 +315,8 @@ const escape = (text: string) =>
   );
 
 async function postChat(request: NexusRequest) {
+  // Coupure entre le message et son marqueur : ne pas reposter un message déjà présent.
+  if (game.messages?.some((m) => m.getFlag("nexus", "requestId") === request.id)) return;
   const actor = (await fromUuid(request.actorUuid)) as Actor.Stored | null;
   const info = OUTCOME_INFO[request.outcome!];
   const cells = [0, 1, 2, 3, 4]

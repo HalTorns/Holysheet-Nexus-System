@@ -4,7 +4,7 @@ import { ReactHost } from "./react-host";
 import {
   armHud,
   disarmHud,
-  isActiveGM,
+  canEditHud,
   isInterrupted,
   launch,
   privateResult,
@@ -49,7 +49,8 @@ export function renderHud() {
     createElement(NexusHud, {
       hud,
       isGM,
-      authority: isActiveGM(),
+      authority: canEditHud(),
+      isArmingGM: owner,
       gmOnline: !hud.armed || !!game.users?.get(hud.gmId)?.active,
       myActorName: rollerActor(game.user)?.name ?? null,
       userName: (id) => game.users?.get(id)?.name ?? "?",

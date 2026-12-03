@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ATTRIBUTES, ATTRIBUTE_INFO, type Attribute } from "../domain/attributes";
 import { OUTCOME_INFO } from "../domain/nexus-engine";
 import type { HudState, SetupPatch } from "../foundry/services/hud-state";
@@ -13,6 +13,8 @@ export interface HudProps {
   isGM: boolean;
   /** Ce client est le MJ actif : seul autorisé à régler et armer. */
   authority: boolean;
+  /** Ce client est le MJ qui a armé le jet courant. */
+  isArmingGM: boolean;
   /** Le MJ qui a armé est connecté (sinon le tirage est suspendu). */
   gmOnline: boolean;
   /** Personnage qui lancerait le jet depuis ce client (null : aucun). */
@@ -53,7 +55,24 @@ export function NexusHud(props: HudProps) {
   // Résultat déjà connu à l'ouverture (rechargement) : révélation immédiate, sans animation.
   const instant = !!current && rollingSeen.current !== hud.armId;
 
-  const canLaunch = hud.armed && !!myActorName && gmOnline && launching !== hud.armId && !rolling;
+  const canLaunch =
+    hud.armed &&
+    !!myActorName &&
+    gmOnline &&
+    (!isGM || props.isArmingGM) && // en MJ, seul celui qui a armé lance (il tire le dé)
+    launching !== hud.armId &&
+    !rolling;
+
+  // Mon lancement n'a pas été retenu (refusé par le MJ) : le jet reste armé, je peux recliquer.
+  const stuck = launching === hud.armId && hud.armed && !rolling;
+  useEffect(() => {
+    if (!stuck) return;
+    const timer = window.setTimeout(() => {
+      setLaunching(null);
+      ui.notifications?.warn(L("Refused"));
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [stuck]);
   const launch = () => {
     if (!canLaunch) return; // double clic ignoré
     setLaunching(hud.armId);

@@ -49,7 +49,7 @@
       "Disarmed": "En attente du MJ",
       "RolledBy": "Lancé par",
       "GMOffline": "Le MJ qui a armé le jet n'est pas connecté",
-      "NotAuthority": "Un autre MJ est le MJ actif : lui seul règle et arme le jet.",
+      "NotAuthority": "Un autre MJ pilote le NEXUS : lui seul règle, arme et tire.",
       "Thresholds": "Seuils",
       "Threshold": "seuil",
       "Interrupted": "Jet interrompu avant le tirage : réarmez.",
@@ -57,7 +57,8 @@
       "NoTokenGM": "Sélectionnez le jeton d'un personnage pour lancer en tant que MJ.",
       "Expand": "Déplier le module NEXUS",
       "Collapse": "Replier le module NEXUS",
-      "Preview": "Prévisualiser le dispositif"
+      "Preview": "Prévisualiser le dispositif",
+      "Refused": "Lancement non retenu (personnage non possédé ?) : réessayez ou prévenez le MJ."
     }
   }
 }

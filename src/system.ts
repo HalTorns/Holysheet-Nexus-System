@@ -6,7 +6,8 @@ import {
   ensureStore,
   onLaunch,
   registerHudSetting,
-  resumeLaunches
+  resumeLaunches,
+  setHudRefresh
 } from "./foundry/services/nexus.service";
 import { CharacterSheet } from "./foundry/sheets/character-sheet";
 
@@ -21,6 +22,7 @@ Hooks.once("init", () => {
 
   // État public du HUD : réglage monde (écrit par le MJ) ; chaque changement rafraîchit tous les HUD.
   registerHudSetting(() => renderHud());
+  setHudRefresh(renderHud);
   registerHudClientSetting();
 
   (game as { nexus?: unknown }).nexus = { openCatalog };

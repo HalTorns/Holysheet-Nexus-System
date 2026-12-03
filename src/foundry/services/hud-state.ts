@@ -63,10 +63,16 @@ export function launchError(state: HudState, armId: string): string | null {
   return null;
 }
 
-export const startRoll = (
+/** Vérification et passage « en cours » en une seule transition : un réarmement ne peut pas s'intercaler. */
+export function startRoll(
   state: HudState,
+  armId: string,
   rolling: { userId: string; actorName: string }
-): HudState => ({ ...state, armed: false, rolling: { armId: state.armId, ...rolling } });
+): HudState {
+  const refused = launchError(state, armId);
+  if (refused) throw new Error(refused);
+  return { ...state, armed: false, rolling: { armId, ...rolling } };
+}
 
 export const finishRoll = (state: HudState, result: PublicResult): HudState =>
   // Un réarmement survenu entre-temps l'emporte : on ne republie pas un ancien jet par-dessus.
