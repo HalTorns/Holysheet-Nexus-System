@@ -3,7 +3,9 @@ import type { Mastery } from "./attributes";
 import {
   OUTCOMES,
   OUTCOME_INFO,
+  CHASE_MS,
   calculateThreshold,
+  chaseDelays,
   outcomeDistribution,
   resolveOutcome,
   type NexusOutcome
@@ -137,5 +139,16 @@ describe("OUTCOME_INFO", () => {
       "#66E4B7",
       "#70DDFF"
     ]);
+  });
+});
+
+describe("chaseDelays", () => {
+  it("tient dans la durée, ralentit et fait plusieurs tours", () => {
+    const d = chaseDelays(CHASE_MS);
+    const sum = d.reduce((a, b) => a + b, 0);
+    expect(sum).toBeLessThanOrEqual(CHASE_MS);
+    expect(sum).toBeGreaterThan(CHASE_MS - 300);
+    expect(d.every((x, i) => i === 0 || x >= d[i - 1]!)).toBe(true);
+    expect(d.length).toBeGreaterThanOrEqual(10);
   });
 });

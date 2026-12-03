@@ -1,14 +1,20 @@
 import { useEffect, useState } from "react";
-import { OUTCOME_INFO, REVEAL_MS, type NexusOutcome } from "../domain/nexus-engine";
+import {
+  CHASE_MS,
+  LOCK_STEP_MS,
+  OUTCOME_INFO,
+  chaseDelays,
+  type NexusOutcome
+} from "../domain/nexus-engine";
 
-/** idle : éteint · waiting : fluctuation en attente du résultat · result : stabilisation puis révélation. */
+/** idle : éteint · waiting : chenillard en attente du résultat · result : chenillard ralenti, verrouillage, révélation. */
 export type DevicePhase = "idle" | "waiting" | "result";
 
 const SIZE = 260;
 const C = SIZE / 2;
 const CELL_DISTANCE = 72;
 const CELL_RADIUS = 28;
-const STEP_MS = REVEAL_MS / 5; // une cellule verrouillée par pas, sens horaire
+const WAIT_STEP_MS = 90;
 
 const hexagon = (cx: number, cy: number, r: number, rotation = 0) =>
   Array.from({ length: 6 }, (_, i) => {
@@ -38,44 +44,31 @@ export function NexusDevice({
   /** Révélation immédiate, sans animation (préférence d'accessibilité ou choix utilisateur). */
   instant?: boolean;
 }) {
-  const [lit, setLit] = useState<boolean[]>([false, false, false, false, false]);
+  const [pos, setPos] = useState<number | null>(null); // cellule du chenillard (sens horaire)
   const [locked, setLocked] = useState(0); // nombre de cellules verrouillées (sens horaire)
   const reduced = instant || prefersReducedMotion();
 
   useEffect(() => {
     const timers: number[] = [];
+    const step = () => setPos((p) => ((p ?? -1) + 1) % 5);
     if (phase === "idle") {
-      setLit([false, false, false, false, false]);
+      setPos(null);
       setLocked(0);
     } else if (phase === "waiting") {
       setLocked(0);
-      if (!reduced) {
-        // Clignotement irrégulier et indépendant de chaque cellule ; l'animation ne décide de rien.
-        timers.push(
-          window.setInterval(
-            () => setLit((cells) => cells.map((on) => (Math.random() < 0.35 ? !on : on))),
-            110
-          )
-        );
-      }
+      // Chenillard circulaire ; l'animation ne décide de rien.
+      if (!reduced) timers.push(window.setInterval(step, WAIT_STEP_MS));
     } else if (outcome) {
-      const target = finalCells(outcome);
       if (reduced) {
-        setLit(target);
+        setPos(null);
         setLocked(5);
       } else {
-        const flicker = window.setInterval(
-          () => setLit((cells) => cells.map((on) => (Math.random() < 0.2 ? !on : on))),
-          200
-        );
-        timers.push(flicker);
+        setLocked(0);
+        let at = 0;
+        for (const d of chaseDelays(CHASE_MS)) timers.push(window.setTimeout(step, (at += d)));
+        timers.push(window.setTimeout(() => setPos(null), CHASE_MS));
         for (let i = 1; i <= 5; i++) {
-          timers.push(
-            window.setTimeout(() => {
-              setLocked(i);
-              if (i === 5) window.clearInterval(flicker);
-            }, i * STEP_MS)
-          );
+          timers.push(window.setTimeout(() => setLocked(i), CHASE_MS + i * LOCK_STEP_MS));
         }
       }
     }
@@ -85,7 +78,7 @@ export function NexusDevice({
   const target = outcome ? finalCells(outcome) : null;
   const revealed = phase === "result" && locked === 5 && outcome;
   const color = outcome ? OUTCOME_INFO[outcome].color : undefined;
-  const cellOn = (i: number) => (target && i < locked ? target[i]! : phase !== "idle" && lit[i]!);
+  const cellOn = (i: number) => (target && i < locked ? target[i]! : phase !== "idle" && pos === i);
 
   return (
     <figure className="nexus-device" data-phase={phase} aria-busy={phase === "waiting"}>

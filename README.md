@@ -80,7 +80,7 @@ Un module **NEXUS** est affiché en permanence en bas à gauche, au-dessus de la
 
    On prend la maîtrise de l'attribut choisi, et les bonus cochés s'appliquent sans vérification sur la fiche. Après le clic, le bouton est grisé pour tout le monde jusqu'au prochain réarmement.
 
-4. Le client du MJ tire le D100, l'enregistre puis publie le résultat. **Tous** les modules jouent l'animation (2,4 s) et affichent le résultat. Un message NEXUS (sans D100 ni seuil) arrive ensuite dans le chat. Le MJ voit dans son module le D100 et le seuil.
+4. Le client du MJ tire le D100, l'enregistre puis publie le résultat. **Tous** les modules jouent l'animation : un chenillard circulaire de 3 s qui ralentit, puis le verrouillage des cellules (≈ 3,75 s en tout), et affichent le résultat. Un message NEXUS (sans D100 ni seuil) arrive ensuite dans le chat. Le MJ voit dans son module le D100 et le seuil.
 
 Garanties et limites :
 

@@ -43,8 +43,25 @@ export const OUTCOME_INFO: Record<
   }
 };
 
-/** Durée de stabilisation du dispositif (spec §9 : 2 à 3 s) ; le chat attend la révélation. */
-export const REVEAL_MS = 2400;
+/** Chenillard circulaire après réception du résultat (décision HalTorns 2026-12-03 : ~3 s). */
+export const CHASE_MS = 3000;
+/** Verrouillage d'une cellule, sens horaire, après le chenillard. */
+export const LOCK_STEP_MS = 150;
+/** Durée totale de la révélation (spec §9) ; le chat attend la fin. */
+export const REVEAL_MS = CHASE_MS + 5 * LOCK_STEP_MS;
+
+/** Pas du chenillard : rapide au début, ralentit vers la fin ; somme ≤ total. Purement visuel. */
+export function chaseDelays(totalMs: number, fastMs = 70, slowMs = 260): number[] {
+  const delays: number[] = [];
+  if (!(totalMs > 0)) return delays;
+  let sum = 0;
+  for (;;) {
+    const d = fastMs + (slowMs - fastMs) * (sum / totalMs) ** 2;
+    if (sum + d > totalMs) return delays;
+    delays.push(d);
+    sum += d;
+  }
+}
 
 export interface NexusCheck {
   mastery: Mastery;
