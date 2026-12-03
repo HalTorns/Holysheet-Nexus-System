@@ -64,3 +64,26 @@ Preuves : typecheck, lint, format, build OK ; 27 tests ; recette Foundry 14.371 
 **Claude : APPROVED** : les corrections du round 1 sont validées ; un constat low, identique à NEXUS-003, est corrigé.
 
 Budget de 2 rounds atteint. **Les corrections NEXUS-003 à 005 ont été faites après le round 2 : elles n'ont été relues ni par Codex ni par un nouvel agent.** Elles sont couvertes par 30 tests (tous verts) et par la recette Foundry 14.371. Preuve finale : typecheck, lint, format, test, build OK.
+
+## Étape 3 — résolution NEXUS complète (2026-12-03)
+
+Rôles : constructeur = Claude Code ; inspecteurs = Codex CLI (`--model gpt-6-astra`) + sous-agent Claude en lecture seule. Base : `de56d33` (le diff inclut le correctif de défilement de la PR #3, fusionné dans la branche). Budget : 2 rounds. Foundry de test : 14.371, MJ + joueur dans 2 contextes Playwright isolés.
+
+### Round 1
+
+**Codex : REVISE**
+
+- NEXUS-001 (high) : seuil et D100 en clair dans un JournalEntry lisible en console par un joueur, contraire au §10 (« stockage réellement réservé au MJ »). **En attente de la décision de HalTorns.** Mesuré sur 14.371 : aucun stockage natif n'est privé (JournalEntry, Setting, compendium). Le seuil se déduit de toute façon des données visibles par le joueur. Les valeurs restent hors de l'interface joueur, du chat et du socket. Parade possible : chiffrement avec une clé détenue par le MJ.
+- NEXUS-002 (high) : un résultat persisté mais ni publié ni posté (coupure du MJ) n'était jamais livré ; un chat en échec n'était jamais retenté. **Accepté** : `deliver` (publication, puis chat seulement s'il manque, repéré par `flags.nexus.requestId`) ; au `ready`, le MJ créateur réconcilie ses demandes terminées. Vérifié en jeu : coupure simulée → 1 message, même D100 ; second redémarrage → rien.
+- NEXUS-003 (high) : course entre annulation et résolution ; aucun contrôle d'autorité sur l'annulation. **Accepté** : même verrou `inFlight` ; annulation réservée au MJ créateur (ou à un autre MJ s'il est hors ligne : rien ne peut alors résoudre) ; bouton masqué sinon.
+- NEXUS-004 (medium) : le chat révélait le résultat avant la fin de l'animation. **Accepté** : le chat attend `REVEAL_MS` (2,4 s, valeur partagée avec le dispositif). Mesuré : 2 423 ms après le résultat.
+
+**Claude : REVISE**
+
+- medium : annulation et résolution (identique à NEXUS-003), corrigé.
+- low : promesses non gérées dans `handleActivation` et `resumeActivations`. **Accepté** : `onActivation` capture et notifie le MJ ; une erreur au `ready` n'interrompt plus le reste.
+- low : un chat en échec n'était jamais reposté (identique à NEXUS-002), corrigé.
+- low : `resumeActivations` suppose que l'auteur d'une activation est le User qui la porte. **Documenté** dans le code : un MJ assistant pourrait forger une activation (groupe de confiance, §10).
+- low : `zlib.crc32` exige Node ≥ 22.2. **Accepté** : `engines` déclaré dans `package.json`.
+
+Preuves après corrections : typecheck, lint, format, 41 tests, build OK ; scénarios Foundry rejoués (flux, cas limites, reprise) sans erreur console nouvelle.

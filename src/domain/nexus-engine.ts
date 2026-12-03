@@ -43,6 +43,9 @@ export const OUTCOME_INFO: Record<
   }
 };
 
+/** Durée de stabilisation du dispositif (spec §9 : 2 à 3 s) ; le chat attend la révélation. */
+export const REVEAL_MS = 2400;
+
 export interface NexusCheck {
   mastery: Mastery;
   archetypeApplicable: boolean;

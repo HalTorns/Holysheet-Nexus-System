@@ -33,6 +33,8 @@ export interface GMPanelProps {
     specializationApplicable: boolean;
   }) => Promise<unknown>;
   onCancel: (id: string) => Promise<unknown>;
+  /** Seul le MJ créateur annule (ou un autre MJ si le créateur est hors ligne). */
+  canCancel: (request: NexusRequest) => boolean;
 }
 
 const L = (key: string) => localize(`NEXUS.GM.${key}`);
@@ -192,7 +194,7 @@ function Distribution({ threshold }: { threshold: number }) {
   );
 }
 
-function RequestList({ requests, userName, onCancel }: GMPanelProps) {
+function RequestList({ requests, userName, onCancel, canCancel }: GMPanelProps) {
   const sorted = [...requests].sort((a, b) => b.createdAt - a.createdAt);
   return (
     <section className="nexus-gm__list">
@@ -201,7 +203,7 @@ function RequestList({ requests, userName, onCancel }: GMPanelProps) {
       <ul>
         {sorted.map((r) => {
           const info = r.outcome && OUTCOME_INFO[r.outcome];
-          const open = r.status === "pending" || r.status === "resolving";
+          const open = canCancel(r);
           return (
             <li key={r.id} className="nexus-gm__request" data-status={r.status}>
               <div>

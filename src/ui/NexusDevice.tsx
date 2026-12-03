@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { OUTCOME_INFO, type NexusOutcome } from "../domain/nexus-engine";
+import { OUTCOME_INFO, REVEAL_MS, type NexusOutcome } from "../domain/nexus-engine";
 
 /** idle : éteint · waiting : fluctuation en attente du résultat · result : stabilisation puis révélation. */
 export type DevicePhase = "idle" | "waiting" | "result";
@@ -8,7 +8,7 @@ const SIZE = 260;
 const C = SIZE / 2;
 const CELL_DISTANCE = 72;
 const CELL_RADIUS = 28;
-const STEP_MS = 480; // 5 cellules × 480 ms ≈ 2,4 s de stabilisation (spec : 2 à 3 s)
+const STEP_MS = REVEAL_MS / 5; // une cellule verrouillée par pas, sens horaire
 
 const hexagon = (cx: number, cy: number, r: number, rotation = 0) =>
   Array.from({ length: 6 }, (_, i) => {

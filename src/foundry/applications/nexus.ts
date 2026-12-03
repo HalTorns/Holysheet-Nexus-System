@@ -4,6 +4,7 @@ import { NexusGMPanel } from "../../ui/NexusGMPanel";
 import { NexusPlayerDialog } from "../../ui/NexusPlayerDialog";
 import {
   activate,
+  canCancel,
   cancelRequest,
   createRequest,
   eligibleRecipients,
@@ -33,7 +34,8 @@ export class NexusGMPanelApp extends ReactApplication {
       requests: Object.values(readRequests()),
       authority: isAuthority(),
       onCreate: createRequest,
-      onCancel: cancelRequest
+      onCancel: cancelRequest,
+      canCancel
     });
   }
 }

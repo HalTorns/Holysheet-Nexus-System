@@ -11,7 +11,7 @@ import { CharacterData } from "./foundry/models/character.model";
 import {
   SOCKET,
   ensureStore,
-  handleActivation,
+  onActivation,
   resumeActivations,
   type SocketMessage
 } from "./foundry/services/nexus.service";
@@ -37,8 +37,8 @@ Hooks.once("ready", async () => {
     }
   });
   openUnseenDialogs();
-  await ensureStore();
-  await resumeActivations();
+  await ensureStore().catch(console.error);
+  await resumeActivations().catch(console.error);
 });
 
 // Activation : le joueur écrit ses propres flags ; l'auteur `userId` est attribué par le serveur.
@@ -48,7 +48,7 @@ Hooks.on(
     const activations = (changes as { flags?: { nexus?: { activations?: object } } }).flags?.nexus
       ?.activations;
     if (game.user?.isGM && activations && user.id === userId) {
-      for (const requestId of Object.keys(activations)) void handleActivation(requestId, userId);
+      for (const requestId of Object.keys(activations)) void onActivation(requestId, userId);
     }
     refreshNexusWindows();
   }

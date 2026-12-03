@@ -27,7 +27,9 @@ Le MJ lance un jet NEXUS depuis un panneau dédié. Le joueur propriétaire l'ac
   - le joueur active en écrivant `flags.nexus.activations.<id>` sur **son propre** User ; le serveur refuse l'écriture sur un autre User ;
   - le hook `updateUser` du MJ reçoit l'auteur `userId` attribué par le serveur ; l'activation n'est traitée que si cet auteur est le User modifié ;
   - `handleActivation` : verrou `inFlight` par ID, relecture de l'état persisté, `activationError` (auteur = destinataire et toujours propriétaire), refus si non `pending` (une demande `resolved` est republiée telle quelle), passage à `resolving`, `Roll("1d100")`, persistance, publication, puis chat ;
-  - `resumeActivations` au `ready` du MJ traite les activations restées en attente ;
+  - `resumeActivations` au `ready` du MJ créateur : livre d'abord les résultats déjà tirés dont la publication ou le chat a été interrompu (vue publique républiée, chat posté s'il manque, sans nouveau tirage), puis traite les activations restées en attente ;
+  - annulation : réservée au MJ créateur (ou à un autre MJ si le créateur est hors ligne), sous le même verrou que la résolution ;
+  - erreurs de résolution signalées au MJ (notification), jamais avalées ;
   - pas de bascule automatique vers un autre MJ ; une demande bloquée en `resolving` s'annule à la main.
 - **Panneau MJ** (`NexusGMPanel`, `ApplicationV2` via `ReactApplication`) :
   - personnage, destinataire (joueurs propriétaires), action, attribut (maîtrise lue sur l'Actor), cases archétype et spécialisation (décocher l'archétype décoche la spécialisation) ;
@@ -37,7 +39,7 @@ Le MJ lance un jet NEXUS depuis un panneau dédié. Le joueur propriétaire l'ac
 - **Fenêtre joueur** (`NexusPlayerDialog`, une par demande) :
   - action, attribut, domaines, bouton « Activer le NEXUS » (désactivé si le MJ créateur est hors ligne, double clic ignoré) ;
   - au chargement, rouvre les demandes non vues ; une demande terminée et fermée est marquée vue.
-- **Chat** : `ChatMessage.create` avec un contenu HTML échappé (attribut, action, cellules colorées, libellé, effet) et `flags.nexus.{requestId,outcome}` ; pas de `Roll.toMessage`.
+- **Chat** : posté après la durée de révélation du dispositif (`REVEAL_MS`, 2,4 s) et une seule fois par demande (recherche par `flags.nexus.requestId`) ; `ChatMessage.create` avec un contenu HTML échappé (attribut, action, cellules colorées, libellé, effet) et `flags.nexus.{requestId,outcome}` ; pas de `Roll.toMessage`.
 - **Archive** : `npm run package` produit `build/nexus-<version>.zip` (contenu de `dist/` à la racine), écrit par `scripts/package-zip.mjs` sans dépendance ; version 0.3.0.
 - **Correctif hérité** (PR #3, fusionnée dans cette branche) : `window-content` défilante et focusable au clavier.
 
@@ -66,6 +68,7 @@ Son ; habillage graphique définitif du dispositif (placeholder, asset listé da
   - reconnexion du joueur : résultat réaffiché, même D100, aucun message ;
   - fiche mise à jour à distance ;
   - prévisualisation des 5 résultats : 1 à 5 cellules, environ 2,5 s ; révélation immédiate en mouvement réduit ;
+  - le chat arrive environ 2,4 s après le résultat ; après une coupure simulée (résultat persisté mais ni publié ni posté), le redémarrage du MJ livre le résultat et un seul message, avec le même D100 ; un second redémarrage n'ajoute rien ;
   - aucune erreur console.
 
 ## Risques

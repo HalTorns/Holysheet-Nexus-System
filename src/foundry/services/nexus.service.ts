@@ -1,6 +1,11 @@
 import { ARCHETYPES } from "../../domain/archetypes";
 import { ATTRIBUTE_INFO, type Attribute, type Mastery } from "../../domain/attributes";
-import { OUTCOME_INFO, calculateThreshold, resolveOutcome } from "../../domain/nexus-engine";
+import {
+  OUTCOME_INFO,
+  REVEAL_MS,
+  calculateThreshold,
+  resolveOutcome
+} from "../../domain/nexus-engine";
 import { activationError, toPublic, type NexusRequest, type PublicRequest } from "./requests";
 
 export const SOCKET = "system.nexus";
@@ -117,13 +122,27 @@ export async function createRequest(input: RequestInput) {
   return request;
 }
 
+/** Annulable par le MJ créateur, ou par un autre MJ si le créateur est hors ligne (rien ne peut alors résoudre). */
+export const canCancel = (request: NexusRequest) =>
+  (request.status === "pending" || request.status === "resolving") &&
+  (request.gmId === game.user?.id || !game.users?.get(request.gmId)?.active);
+
 export async function cancelRequest(id: string) {
-  const request = readRequests()[id];
-  if (!request || request.status === "resolved" || request.status === "cancelled") return;
-  if (inFlight.has(id)) return;
-  const cancelled = { ...request, status: "cancelled" as const, updatedAt: Date.now() };
-  await writeRequest(cancelled);
-  await publish(cancelled);
+  if (!game.user?.isGM) return;
+  if (inFlight.has(id)) {
+    ui.notifications?.warn("NEXUS : jet en cours de résolution, annulation impossible");
+    return;
+  }
+  inFlight.add(id); // même verrou que la résolution
+  try {
+    const request = readRequests()[id];
+    if (!request || !canCancel(request)) return;
+    const cancelled = { ...request, status: "cancelled" as const, updatedAt: Date.now() };
+    await writeRequest(cancelled);
+    await publish(cancelled);
+  } finally {
+    inFlight.delete(id);
+  }
 }
 
 const inFlight = new Set<string>(); // sérialisation par ID sur le MJ autoritaire
@@ -146,7 +165,7 @@ export async function handleActivation(requestId: string, authorId: string) {
       console.warn(`NEXUS | activation rejetée (${requestId}) : ${error}`);
       return;
     }
-    if (request.status === "resolved") return publish(request); // répétition : même résultat
+    if (request.status === "resolved") return deliver(request); // répétition : même résultat
     if (request.status !== "pending") return;
 
     await writeRequest({ ...request, status: "resolving", updatedAt: Date.now() });
@@ -162,22 +181,53 @@ export async function handleActivation(requestId: string, authorId: string) {
       updatedAt: Date.now()
     };
     await writeRequest(resolved); // persister avant de publier
-    await publish(resolved);
-    await postChat(resolved, actor);
+    await deliver(resolved);
   } finally {
     inFlight.delete(requestId);
   }
 }
 
-/** Au démarrage du MJ : traiter les activations reçues pendant son absence. */
+/** Publie le résultat puis, après la révélation du dispositif, poste le chat s'il n'existe pas encore. */
+async function deliver(request: NexusRequest) {
+  await publish(request);
+  if (request.status !== "resolved" || hasChat(request.id)) return;
+  await new Promise((resolve) => window.setTimeout(resolve, REVEAL_MS));
+  if (!hasChat(request.id)) await postChat(request);
+}
+
+const hasChat = (requestId: string) =>
+  !!game.messages?.some((m) => m.getFlag("nexus", "requestId") === requestId);
+
+const report = (error: unknown) => {
+  console.error("NEXUS |", error);
+  ui.notifications?.error(`NEXUS : ${error instanceof Error ? error.message : String(error)}`);
+};
+
+/** Activation reçue (hook updateUser) : erreurs signalées au MJ, jamais avalées. */
+export const onActivation = (requestId: string, authorId: string) =>
+  handleActivation(requestId, authorId).catch(report);
+
+/**
+ * Au démarrage du MJ créateur :
+ * - livre les résultats déjà tirés dont la publication ou le chat a été interrompu (sans relancer le dé) ;
+ * - traite les activations reçues pendant son absence.
+ * Hypothèse (groupe de confiance) : `activations` d'un User a été écrit par ce User — le serveur
+ * le garantit pour un joueur, mais un MJ assistant pourrait l'écrire aussi.
+ */
 export async function resumeActivations() {
   if (!game.user?.isGM) return;
+  for (const request of Object.values(readRequests())) {
+    if (request.gmId !== game.user.id) continue;
+    const view = game.users?.get(request.recipientId)?.getFlag("nexus", "requests")?.[request.id];
+    const delivered =
+      view?.status === request.status && (request.status !== "resolved" || hasChat(request.id));
+    if ((request.status === "resolved" || request.status === "cancelled") && !delivered) {
+      await deliver(request).catch(report);
+    }
+  }
   for (const user of game.users ?? []) {
-    const activations =
-      (user.getFlag("nexus", "activations") as Record<string, number> | undefined) ?? {};
-    for (const requestId of Object.keys(activations)) {
-      if (readRequests()[requestId]?.status === "pending")
-        await handleActivation(requestId, user.id);
+    for (const requestId of Object.keys(user.getFlag("nexus", "activations") ?? {})) {
+      if (readRequests()[requestId]?.status === "pending") await onActivation(requestId, user.id!);
     }
   }
 }
@@ -188,7 +238,8 @@ const escape = (text: string) =>
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!
   );
 
-async function postChat(request: NexusRequest, actor: Actor.Stored | null) {
+async function postChat(request: NexusRequest) {
+  const actor = (await fromUuid(request.actorUuid)) as Actor.Stored | null;
   const info = OUTCOME_INFO[request.outcome!];
   const cells = [0, 1, 2, 3, 4]
     .map(
