@@ -1,17 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Attributes } from "../domain/attributes";
 import { resolveCharacterProfile } from "../domain/character-profile";
 import { localize } from "../i18n";
 import { AttributeEditor } from "./AttributeEditor";
 import { AttributeRadar } from "./AttributeRadar";
-
-interface Draft {
-  name: string;
-  img: string;
-  age: number;
-  origin: string;
-  attributes: Attributes;
-}
+import { diffDraft, session, type Draft, type EditSession, type Field } from "./edit-session";
 
 const snapshot = (actor: Actor.Implementation): Draft => ({
   name: actor.name,
@@ -21,21 +14,7 @@ const snapshot = (actor: Actor.Implementation): Draft => ({
   attributes: { ...actor.system.attributes } as Attributes
 });
 
-const FIELDS = ["name", "img", "age", "origin", "attributes"] as const;
-// Comparaison indépendante de l'ordre des clés (le reclassement reconstruit l'objet attributs).
-const canon = (value: unknown) =>
-  JSON.stringify(value && typeof value === "object" ? Object.entries(value).sort() : value);
-const same = (a: unknown, b: unknown) => canon(a) === canon(b);
-
-/**
- * Champs modifiés depuis l'ouverture de l'éditeur, ou `conflicts` si l'un d'eux a aussi changé
- * côté Actor entre-temps (mise à jour distante) : on n'écrase jamais une modification d'autrui.
- */
-export function diffDraft(baseline: Draft, draft: Draft, current: Draft) {
-  const changed = FIELDS.filter((field) => !same(draft[field], baseline[field]));
-  const conflicts = changed.filter((field) => !same(current[field], baseline[field]));
-  return { changed, conflicts };
-}
+let nextSessionId = 0;
 
 export function CharacterSheet({
   actor,
@@ -46,50 +25,55 @@ export function CharacterSheet({
   editable: boolean;
   onOpenCatalog: () => void;
 }) {
-  const [edit, setEdit] = useState<{ baseline: Draft; draft: Draft } | null>(null);
+  const [edit, setEdit] = useState<EditSession | null>(null);
+  const inFlight = useRef(false); // garde synchrone contre les doubles clics
   const editing = editable && edit !== null;
 
-  const startEditing = () => {
-    const baseline = snapshot(actor);
-    setEdit({ baseline, draft: baseline });
-  };
-
-  const setDraft = (draft: Draft) => setEdit((e) => e && { ...e, draft });
+  const startEditing = () => setEdit(session.start(++nextSessionId, snapshot(actor)));
+  const setDraft = (draft: Draft) => setEdit((s) => session.change(s, draft));
 
   const save = async () => {
-    if (!edit) return;
-    const { changed, conflicts } = diffDraft(edit.baseline, edit.draft, snapshot(actor));
+    if (!edit || edit.saving || inFlight.current) return;
+    const { id, baseline, draft } = edit;
+    const { changed, conflicts } = diffDraft(baseline, draft, snapshot(actor));
     if (conflicts.length) {
       ui.notifications?.warn(localize("NEXUS.Edit.Conflict"));
       return;
     }
-    if (!changed.length) return setEdit(null);
-    const { name, img, age, origin, attributes } = edit.draft;
-    const has = (field: (typeof FIELDS)[number]) => changed.includes(field);
+    if (!changed.length) return setEdit((s) => session.endSave(s, id, true));
+    const has = (field: Field) => changed.includes(field);
+    inFlight.current = true;
+    setEdit((s) => session.beginSave(s, id));
+    let ok = false;
     try {
       // Une seule mise à jour ; les cinq rangs partent toujours ensemble.
       await actor.update({
-        ...(has("name") && { name: name.trim() || actor.name }),
-        ...(has("img") && { img }),
+        ...(has("name") && { name: draft.name.trim() || actor.name }),
+        ...(has("img") && { img: draft.img }),
         system: {
-          ...(has("age") && { age }),
-          ...(has("origin") && { origin }),
-          ...(has("attributes") && { attributes })
+          ...(has("age") && { age: draft.age }),
+          ...(has("origin") && { origin: draft.origin }),
+          ...(has("attributes") && { attributes: draft.attributes })
         }
       });
-      setEdit(null);
+      ok = true;
     } catch (error) {
       ui.notifications?.error(error instanceof Error ? error.message : String(error));
+    } finally {
+      inFlight.current = false;
+      setEdit((s) => session.endSave(s, id, ok));
     }
   };
 
-  // Le choix d'image reste dans le brouillon : ignoré si l'édition a été annulée entre-temps.
+  // Le choix d'image ne vaut que pour la session qui a ouvert le sélecteur.
   const pickPortrait = () => {
+    if (!edit) return;
+    const { id } = edit;
     const FilePicker = foundry.applications.apps.FilePicker.implementation;
     void new FilePicker({
       type: "image",
-      current: edit?.draft.img || undefined,
-      callback: (path: string) => setEdit((e) => e && { ...e, draft: { ...e.draft, img: path } })
+      current: edit.draft.img || undefined,
+      callback: (path: string) => setEdit((s) => session.pickImage(s, id, path))
     }).render({ force: true });
   };
 
@@ -125,9 +109,10 @@ export function CharacterSheet({
       {editing ? (
         <EditView
           draft={edit.draft}
+          saving={edit.saving}
           onChange={setDraft}
           onSave={save}
-          onCancel={() => setEdit(null)}
+          onCancel={() => setEdit(session.cancel)}
           onPickPortrait={pickPortrait}
         />
       ) : (
@@ -168,12 +153,14 @@ function ConsultView({ actor }: { actor: Actor.Implementation }) {
 
 function EditView({
   draft,
+  saving,
   onChange,
   onSave,
   onCancel,
   onPickPortrait
 }: {
   draft: Draft;
+  saving: boolean;
   onChange: (draft: Draft) => void;
   onSave: () => void;
   onCancel: () => void;
@@ -181,9 +168,11 @@ function EditView({
 }) {
   const preview = resolveCharacterProfile(draft.attributes);
   return (
-    // Pas de <form> : la fiche Foundry en est déjà un, et sa soumission relancerait un update.
-    <div
+    // Pas de <form> : la fiche Foundry en est déjà un ; fieldset désactivé pendant l'enregistrement.
+    <fieldset
       className="nexus-sheet__body nexus-edit"
+      disabled={saving}
+      aria-busy={saving}
       onKeyDown={(event) => {
         if (event.key === "Enter" && event.target instanceof HTMLInputElement) {
           event.preventDefault();
@@ -248,6 +237,6 @@ function EditView({
           </button>
         </div>
       </div>
-    </div>
+    </fieldset>
   );
 }

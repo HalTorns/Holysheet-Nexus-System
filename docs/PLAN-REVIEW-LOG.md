@@ -52,3 +52,15 @@ Rôles : constructeur = Claude Code ; inspecteurs = Codex CLI 0.165.0 (`--model 
 - low : les infobulles du radar ne fonctionnaient qu'à la souris. **Reporté** : la liste textuelle masquée couvre les lecteurs d'écran, et le mode édition affiche les rangs en clair.
 
 Preuves : typecheck, lint, format, build OK ; 27 tests ; recette Foundry 14.371 rejouée (conflit bloqué, enregistrement de l'origine seule, portrait neutre du jeton, aucune nouvelle erreur console).
+
+### Round 2
+
+**Codex : REVISE**
+
+- NEXUS-003 (medium) : un jeton fourni explicitement était écrasé par le portrait neutre. **Accepté** : le portrait et le jeton sont complétés séparément, seulement quand ils ont l'icône par défaut. Vérifié en jeu sur 3 cas : sans image, jeton personnalisé, portrait personnalisé.
+- NEXUS-004 (medium) : le FilePicker d'une session annulée pouvait écrire dans la session suivante. **Accepté** : chaque session porte un identifiant, et la réponse n'est appliquée qu'à la session qui a ouvert le sélecteur.
+- NEXUS-005 (medium) : un update encore en cours pouvait écraser des modifications plus récentes, et un double clic envoyait 2 updates. **Accepté** : formulaire gelé (`fieldset disabled`) pendant l'enregistrement, garde synchrone contre le double clic, fin d'enregistrement limitée à sa session. Transitions extraites dans `edit-session.ts` et testées. Vérifié en jeu : 2 clics, 1 seul `updateActor`.
+
+**Claude : APPROVED** : les corrections du round 1 sont validées ; un constat low, identique à NEXUS-003, est corrigé.
+
+Budget de 2 rounds atteint. **Les corrections NEXUS-003 à 005 ont été faites après le round 2 : elles n'ont été relues ni par Codex ni par un nouvel agent.** Elles sont couvertes par 30 tests (tous verts) et par la recette Foundry 14.371. Preuve finale : typecheck, lint, format, test, build OK.

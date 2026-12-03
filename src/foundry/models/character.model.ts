@@ -59,13 +59,14 @@ export class CharacterData extends foundry.abstract.TypeDataModel<
       foundry.abstract.TypeDataModel<CharacterSchema, Actor.Implementation>["_preCreate"]
     >
   ) {
-    const [data] = args;
-    if (!data.img || data.img === Actor.implementation.DEFAULT_ICON) {
-      // BaseActor._preCreate a déjà copié l'icône par défaut dans le jeton : on le corrige aussi.
-      this.parent.updateSource({
-        img: PLACEHOLDER_PORTRAIT,
-        prototypeToken: { texture: { src: PLACEHOLDER_PORTRAIT } }
-      });
+    // Portrait et jeton complétés séparément : une image fournie explicitement est conservée.
+    // BaseActor._preCreate a déjà recopié le portrait (ou l'icône par défaut) dans le jeton.
+    const DEFAULT = Actor.implementation.DEFAULT_ICON;
+    if (!this.parent.img || this.parent.img === DEFAULT) {
+      this.parent.updateSource({ img: PLACEHOLDER_PORTRAIT });
+    }
+    if (this.parent.prototypeToken.texture.src === DEFAULT) {
+      this.parent.updateSource({ prototypeToken: { texture: { src: PLACEHOLDER_PORTRAIT } } });
     }
     return super._preCreate(...args);
   }

@@ -222,6 +222,12 @@
 }
 
 /* ---------- Édition ---------- */
+.nexus fieldset.nexus-edit {
+  border: none;
+  padding: 0;
+  min-width: 0;
+}
+
 .nexus .nexus-field {
   display: flex;
   flex-direction: column;
