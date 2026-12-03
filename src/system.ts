@@ -10,6 +10,7 @@ import {
 import { CharacterData } from "./foundry/models/character.model";
 import {
   SOCKET,
+  isSeen,
   ensureStore,
   onActivation,
   resumeActivations,
@@ -32,7 +33,11 @@ Hooks.once("init", () => {
 Hooks.once("ready", async () => {
   // Le socket ne transporte que des identifiants ; les données viennent des flags.
   game.socket?.on(SOCKET, (message: SocketMessage) => {
-    if (message?.type === "open" && message.userId === game.user?.id) {
+    if (
+      message?.type === "open" &&
+      message.userId === game.user?.id &&
+      !isSeen(message.requestId)
+    ) {
       openPlayerDialog(message.requestId);
     }
   });

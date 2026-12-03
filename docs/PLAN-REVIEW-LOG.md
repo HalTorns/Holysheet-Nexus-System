@@ -87,3 +87,24 @@ Rôles : constructeur = Claude Code ; inspecteurs = Codex CLI (`--model gpt-6-as
 - low : `zlib.crc32` exige Node ≥ 22.2. **Accepté** : `engines` déclaré dans `package.json`.
 
 Preuves après corrections : typecheck, lint, format, 41 tests, build OK ; scénarios Foundry rejoués (flux, cas limites, reprise) sans erreur console nouvelle.
+
+### Round 2
+
+**Codex : non exécuté.** Le compte ChatGPT a atteint sa limite d'usage pendant l'inspection (relance possible vers 14 h 57). Sur instruction de HalTorns, le round 2 se fait avec Claude seul.
+
+**Claude (sous-agent, contexte neuf) : REVISE.** Il confirme que les corrections du round 1 sont valides : verrou tenu pendant l'attente du chat, aucune livraison d'une demande annulée, `canCancel`, `onActivation`.
+
+- medium : le marqueur « chat posté » était déduit du journal de chat. Vider le chat faisait reposter tous les anciens résultats et rouvrir une fenêtre joueur par jet. **Accepté** :
+  - `chatPosted` est persisté dans l'enregistrement MJ ;
+  - la réconciliation s'appuie sur lui ;
+  - un chat manquant est reposté sans attendre la révélation (le joueur a vu le résultat depuis longtemps) ;
+  - le socket `open` ne rouvre plus une demande déjà vue.
+
+  Vérifié en jeu : chat vidé puis rechargement du MJ → 0 message reposté, 0 fenêtre rouverte.
+- low : la réconciliation ne prenait pas le verrou ; une activation concurrente pouvait poster 2 messages. **Accepté** : même verrou `inFlight`.
+- low : une demande restée `resolving` laisse le joueur en attente. **Rejeté** : le §10 demande explicitement que le MJ l'annule à la main (« demander au MJ de l'annuler explicitement ») ; le panneau l'affiche avec un avertissement et un bouton Annuler. Pas de remise automatique en `pending`.
+- Hors constat : la course très étroite entre deux MJ (un MJ annule pendant que le créateur se reconnecte) est acceptée pour un groupe de confiance (§10).
+
+Note de migration : les enregistrements créés avant `chatPosted` (monde de test uniquement, la 0.3.0 étant la première version) ont été reconsidérés comme non livrés une fois. Aucun impact sur un monde neuf.
+
+Preuves : typecheck, lint, format, 41 tests, build, archive OK ; scénarios Foundry 14.371 rejoués (flux complet, cas limites, reprise, chat vidé) sans nouvelle erreur console.

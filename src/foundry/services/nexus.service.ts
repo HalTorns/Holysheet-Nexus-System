@@ -190,13 +190,16 @@ export async function handleActivation(requestId: string, authorId: string) {
 /** Publie le résultat puis, après la révélation du dispositif, poste le chat s'il n'existe pas encore. */
 async function deliver(request: NexusRequest) {
   await publish(request);
-  if (request.status !== "resolved" || hasChat(request.id)) return;
-  await new Promise((resolve) => window.setTimeout(resolve, REVEAL_MS));
-  if (!hasChat(request.id)) await postChat(request);
+  await deliverChat(request, REVEAL_MS); // le chat attend la révélation du dispositif
 }
 
-const hasChat = (requestId: string) =>
-  !!game.messages?.some((m) => m.getFlag("nexus", "requestId") === requestId);
+async function deliverChat(request: NexusRequest, delay = 0) {
+  if (request.status !== "resolved" || request.chatPosted) return;
+  if (delay) await new Promise((resolve) => window.setTimeout(resolve, delay));
+  await postChat(request);
+  // Marqueur persisté dans l'enregistrement MJ : vider le chat ne fait pas reposter les anciens jets.
+  await writeRequest({ ...request, chatPosted: true });
+}
 
 const report = (error: unknown) => {
   console.error("NEXUS |", error);
@@ -217,12 +220,19 @@ export const onActivation = (requestId: string, authorId: string) =>
 export async function resumeActivations() {
   if (!game.user?.isGM) return;
   for (const request of Object.values(readRequests())) {
-    if (request.gmId !== game.user.id) continue;
+    if (request.gmId !== game.user.id || inFlight.has(request.id)) continue;
+    if (request.status !== "resolved" && request.status !== "cancelled") continue;
     const view = game.users?.get(request.recipientId)?.getFlag("nexus", "requests")?.[request.id];
-    const delivered =
-      view?.status === request.status && (request.status !== "resolved" || hasChat(request.id));
-    if ((request.status === "resolved" || request.status === "cancelled") && !delivered) {
-      await deliver(request).catch(report);
+    const published = view?.status === request.status;
+    if (published && (request.status === "cancelled" || request.chatPosted)) continue;
+    inFlight.add(request.id); // même verrou qu'une activation arrivant pendant la reprise
+    try {
+      if (published) await deliverChat(request);
+      else await deliver(request);
+    } catch (error) {
+      report(error);
+    } finally {
+      inFlight.delete(request.id);
     }
   }
   for (const user of game.users ?? []) {

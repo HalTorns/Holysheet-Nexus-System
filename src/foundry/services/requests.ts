@@ -23,6 +23,8 @@ export interface NexusRequest {
   updatedAt: number;
   roll?: number;
   outcome?: NexusOutcome;
+  /** Message de chat posté (livraison idempotente). */
+  chatPosted?: boolean;
 }
 
 /** Vue publique minimale, écrite par le MJ dans les flags de l'utilisateur destinataire. */
