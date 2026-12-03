@@ -18,11 +18,11 @@ Un système Foundry VTT **natif** (`nexus`, « Nexus System ») installable et j
 ## Périmètre MVP (spec §13, une étape = un incrément)
 
 1. **Socle** : manifeste, build TS/React, installation minimale dans Foundry. ✓
-2. Référentiel (5 attributs, 10 archétypes, 30 spécialisations), modèle Actor, calcul du profil + tests.
-3. Fiche (consultation/édition), radar SVG, catalogue filtrable. (étapes 2 et 3 livrées ensemble)
-4. Moteur D100 pur, distributions, dispositif NEXUS animé.
-5. Flux MJ → joueur : demande, activation, persistance privée, chat.
-6. Recette multijoueur, archive installable, README final.
+2. Référentiel (5 attributs, 10 archétypes, 30 spécialisations), modèle Actor, calcul du profil + tests. ✓
+3. Fiche (consultation/édition), radar SVG, catalogue filtrable. (étapes 2 et 3 livrées ensemble) ✓
+4. Moteur D100 pur, distributions, dispositif NEXUS animé. ✓
+5. Flux MJ → joueur : demande, activation, persistance privée, chat. ✓
+6. Recette multijoueur, archive installable, README final. ✓
 
 ## Hors périmètre
 
