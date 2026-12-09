@@ -19,14 +19,15 @@ let cached: Lang | null = null;
 export function currentLang(): Lang {
   if (cached) return cached;
   if (typeof game === "undefined") return "fr"; // tests unitaires : textes du domaine
-  let choice: unknown = "auto";
+  let choice: unknown;
   try {
     choice = game.settings?.get("nexus", "language");
   } catch {
-    // réglage pas encore enregistré
+    choice = undefined; // réglage pas encore enregistré : ne pas mémoriser
   }
-  cached = resolveLang(choice, game.i18n?.lang);
-  return cached;
+  const lang = resolveLang(choice, game.i18n?.lang);
+  if (choice !== undefined && game.i18n?.lang) cached = lang;
+  return lang;
 }
 /** Tests uniquement. */
 export const setLangForTests = (lang: Lang | null) => (cached = lang);
