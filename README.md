@@ -146,3 +146,14 @@ scripts/         outillage (jonction Foundry, archive zip)
 - **Langue** : système en français uniquement. `lang/fr.json` est aussi déclaré pour `en`, afin que les textes s'affichent même avec un client Foundry en anglais.
 - **Types** : `fvtt-types` 14 est en beta et peut être en retard sur l'API v14 ; les écarts seront signalés ici plutôt que contournés par `any`.
 - React et ReactDOM sont embarqués dans `dist/system.mjs` (Foundry ne résout pas les imports npm).
+
+## Installation dans Foundry (lien de manifeste)
+
+Dans Foundry VTT : **Game Systems › Install System**, coller dans « Manifest URL » :
+
+```text
+https://github.com/HalTorns/Holysheet-Nexus-System/releases/latest/download/system.json
+```
+
+Publier une version : mettre à jour `version` dans `public/system.json`, puis créer une release GitHub
+avec le tag `v<version>`. Le workflow `Release` construit le zip et attache `system.json` et le zip à la release.
