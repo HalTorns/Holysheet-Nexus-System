@@ -16,18 +16,43 @@ export function resolveLang(choice: unknown, foundryLang: string | undefined): L
 }
 
 let cached: Lang | null = null;
+/** Vrai après le hook « i18nInit » : la langue de Foundry est alors connue. */
+let ready = false;
 export function currentLang(): Lang {
   if (cached) return cached;
-  if (typeof game === "undefined") return "fr"; // tests unitaires : textes du domaine
+  // Avant i18nInit : français (tests, enregistrement) ; la langue n'est mémorisée qu'ensuite.
+  if (typeof game === "undefined" || !ready) return "fr";
   let choice: unknown;
   try {
     choice = game.settings?.get("nexus", "language");
   } catch {
-    choice = undefined; // réglage pas encore enregistré : ne pas mémoriser
+    choice = "auto";
   }
-  const lang = resolveLang(choice, game.i18n?.lang);
-  if (choice !== undefined && game.i18n?.lang) cached = lang;
-  return lang;
+  cached = resolveLang(choice, game.i18n?.lang);
+  return cached;
+}
+
+type SettingLabels = { name?: unknown; hint?: unknown; choices?: unknown };
+
+/**
+ * Hook « i18nInit » : la langue est connue. Les réglages sont enregistrés avec des clés
+ * `NEXUS.*`, traduites ici dans la langue Nexus (et non celle de Foundry).
+ */
+export function initLanguage() {
+  ready = true;
+  cached = null;
+  const tr = (value: unknown) =>
+    typeof value === "string" && value.startsWith("NEXUS.") ? localize(value) : value;
+  const settings = (game.settings as unknown as { settings?: Map<string, SettingLabels> }).settings;
+  for (const [id, config] of settings ?? []) {
+    if (!id.startsWith("nexus.")) continue;
+    config.name = tr(config.name);
+    config.hint = tr(config.hint);
+    if (config.choices && typeof config.choices === "object")
+      config.choices = Object.fromEntries(
+        Object.entries(config.choices).map(([key, value]) => [key, tr(value)])
+      );
+  }
 }
 /** Tests uniquement. */
 export const setLangForTests = (lang: Lang | null) => (cached = lang);

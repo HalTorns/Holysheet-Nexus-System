@@ -163,7 +163,7 @@
       "Outcome": {
         "critical_failure": {
           "Label": "Critical failure",
-          "Effect": "Goal not reached and a serious complication."
+          "Effect": "Goal not reached, and the situation worsens significantly."
         },
         "failure": {
           "Label": "Failure",

@@ -2,6 +2,7 @@ import "./styles/theme.css";
 import { addCatalogButton, openCatalog } from "./foundry/applications/catalog";
 import { alignRight, mountHud, placeHud, registerHudClientSetting, renderHud } from "./foundry/hud";
 import { registerSettings } from "./foundry/settings";
+import { initLanguage } from "./i18n";
 import { CharacterData } from "./foundry/models/character.model";
 import { ObjectData } from "./foundry/models/object.model";
 import {
@@ -14,6 +15,8 @@ import {
 } from "./foundry/services/nexus.service";
 import { CharacterSheet } from "./foundry/sheets/character-sheet";
 import { ObjectSheet } from "./foundry/sheets/object-sheet";
+
+Hooks.once("i18nInit", initLanguage);
 
 Hooks.once("init", () => {
   registerSettings(

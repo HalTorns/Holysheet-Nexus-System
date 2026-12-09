@@ -11,6 +11,10 @@ export class CatalogApplication extends ReactApplication {
     window: { title: "NEXUS.Catalog.Title", resizable: true }
   };
 
+  override get title() {
+    return localize("NEXUS.Catalog.Title");
+  }
+
   protected content() {
     return createElement(ArchetypeCatalog);
   }

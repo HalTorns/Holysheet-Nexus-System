@@ -1,7 +1,8 @@
 import type { Mastery } from "../../domain/attributes";
-import type { Attribute } from "../../domain/attributes";
+import { ATTRIBUTES, type Attribute } from "../../domain/attributes";
 import {
   OUTCOME_INFO,
+  OUTCOMES,
   calculateThreshold,
   type NexusOutcome,
   resolveOutcome
@@ -19,7 +20,7 @@ import {
 } from "./hud-state";
 import type { NexusRequest } from "./requests";
 import { attributeName, localize, outcomeEffect, outcomeLabel } from "../../i18n";
-import { chatMode, revealMs } from "../settings";
+import { chatMode, nexusEnabled, revealMs } from "../settings";
 
 const STORE_NAME = "NEXUS — jets (MJ)";
 
@@ -247,7 +248,8 @@ const report = (error: unknown) => {
 
 /** Lancement reçu : erreurs signalées au MJ, jamais avalées. */
 export const onLaunch = (armId: string, authorId: string) =>
-  handleLaunch(armId, authorId).catch(report);
+  // NEXUS désactivé (réglage monde) : aucun jet, même en reprise.
+  nexusEnabled() ? handleLaunch(armId, authorId).catch(report) : Promise.resolve();
 
 /**
  * Au démarrage du MJ qui a armé :
@@ -335,8 +337,14 @@ export function localizeChat(message: ChatMessage.Implementation, html: HTMLElem
   const attribute = message.getFlag("nexus", "attribute") as Attribute | undefined;
   const outcome = message.getFlag("nexus", "outcome") as NexusOutcome | undefined;
   const box = html.querySelector(".nexus-chat");
-  if (attribute && outcome && box && OUTCOME_INFO[outcome])
-    box.innerHTML = chatHtml(attribute, outcome);
+  // Drapeaux contrôlés (un joueur peut créer un message) : seulement un auteur MJ et des valeurs connues.
+  if (
+    box &&
+    message.author?.isGM &&
+    (ATTRIBUTES as readonly unknown[]).includes(attribute) &&
+    (OUTCOMES as readonly unknown[]).includes(outcome)
+  )
+    box.innerHTML = chatHtml(attribute!, outcome!);
 }
 
 async function postChat(request: NexusRequest) {

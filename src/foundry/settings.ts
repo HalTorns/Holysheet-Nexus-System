@@ -1,7 +1,7 @@
 import { chaseMsFor, revealMsFor } from "../domain/nexus-engine";
-import { localize } from "../i18n";
 
-const S = (key: string) => localize(`NEXUS.Settings.${key}`);
+/** Clé de traduction : résolue au hook i18nInit (voir initLanguage). */
+const S = (key: string) => `NEXUS.Settings.${key}`;
 
 /**
  * Réglages visibles (HalTorns 2026-12-09). La langue est enregistrée en premier : les libellés
