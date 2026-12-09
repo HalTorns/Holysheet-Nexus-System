@@ -1,13 +1,11 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import {
-  ATTRIBUTE_INFO,
-  MASTERY_LABELS,
   moveAttribute,
   rankAttributes,
   type Attribute,
   type Attributes
 } from "../domain/attributes";
-import { localize } from "../i18n";
+import { localize, attributeName, masteryLabel } from "../i18n";
 
 /** Classement des cinq attributs : ↑/↓ (boutons ou Alt+flèches) échangent avec le voisin. */
 export function AttributeEditor({
@@ -24,7 +22,7 @@ export function AttributeEditor({
   const move = (key: Attribute, direction: "up" | "down") => {
     const next = moveAttribute(values, key, direction);
     onChange(next);
-    setAnnouncement(`${ATTRIBUTE_INFO[key].name} : ${next[key]} — ${MASTERY_LABELS[next[key]]}`);
+    setAnnouncement(`${attributeName(key)} : ${next[key]} — ${masteryLabel(next[key])}`);
     requestAnimationFrame(() => rows.current.get(key)?.focus());
   };
 
@@ -52,16 +50,16 @@ export function AttributeEditor({
             }}
             tabIndex={0}
             className="nexus-ranking__row"
-            aria-label={`${ATTRIBUTE_INFO[key].name}, ${MASTERY_LABELS[values[key]]} (${values[key]})`}
+            aria-label={`${attributeName(key)}, ${masteryLabel(values[key])} (${values[key]})`}
             onKeyDown={(event) => onKeyDown(event, key, index)}
           >
             <span className="nexus-mono nexus-ranking__rank">{values[key]}</span>
-            <span className="nexus-ranking__name">{ATTRIBUTE_INFO[key].name}</span>
-            <span className="nexus-muted">{MASTERY_LABELS[values[key]]}</span>
+            <span className="nexus-ranking__name">{attributeName(key)}</span>
+            <span className="nexus-muted">{masteryLabel(values[key])}</span>
             <button
               type="button"
               disabled={index === 0}
-              aria-label={`${localize("NEXUS.Edit.MoveUp")} ${ATTRIBUTE_INFO[key].name}`}
+              aria-label={`${localize("NEXUS.Edit.MoveUp")} ${attributeName(key)}`}
               onClick={() => move(key, "up")}
             >
               <i className="fa-solid fa-chevron-up" inert />
@@ -69,7 +67,7 @@ export function AttributeEditor({
             <button
               type="button"
               disabled={index === ranking.length - 1}
-              aria-label={`${localize("NEXUS.Edit.MoveDown")} ${ATTRIBUTE_INFO[key].name}`}
+              aria-label={`${localize("NEXUS.Edit.MoveDown")} ${attributeName(key)}`}
               onClick={() => move(key, "down")}
             >
               <i className="fa-solid fa-chevron-down" inert />

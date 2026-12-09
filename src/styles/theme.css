@@ -426,6 +426,17 @@
   width: 250px;
   margin-bottom: 0.5rem;
 }
+#nexus-hud[hidden] {
+  display: none;
+}
+/* Réglage « Position du module NEXUS » : en bas à droite, à gauche de la barre latérale. */
+#nexus-hud.nexus-hud--right {
+  position: fixed;
+  bottom: 12px;
+  right: 320px;
+  margin-bottom: 0;
+  z-index: 60;
+}
 .nexus.nexus-hud {
   background: var(--nx-bg);
   color: var(--nx-text);

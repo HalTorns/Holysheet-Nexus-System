@@ -67,6 +67,43 @@
         "Always": "Toujours",
         "Auto": "Automatique (préférence du système)",
         "Never": "Jamais"
+      },
+      "Language": {
+        "Name": "Langue (Nexus)",
+        "Hint": "Langue de l'interface Nexus. Automatique : suit la langue de Foundry. Nécessite un rechargement.",
+        "Auto": "Automatique (langue de Foundry)",
+        "Fr": "Français",
+        "En": "English"
+      },
+      "Enabled": {
+        "Name": "Activer le dispositif NEXUS",
+        "Hint": "Désactivé : le module NEXUS disparaît pour tout le monde ; la table joue uniquement aux dés."
+      },
+      "Duration": {
+        "Name": "Durée de l'animation NEXUS",
+        "Hint": "Durée du chenillard avant la révélation du résultat.",
+        "Short": "Courte (1,5 s)",
+        "Normal": "Normale (3 s)",
+        "Long": "Longue (5 s)"
+      },
+      "Chat": {
+        "Name": "Résultat NEXUS dans le chat",
+        "Hint": "Qui voit le message de résultat d'un test NEXUS.",
+        "Public": "Public",
+        "Private": "MJ et lanceur seulement",
+        "None": "Aucun message"
+      },
+      "HudPlayers": {
+        "Name": "Module NEXUS côté joueurs",
+        "Hint": "Toujours visible, ou seulement quand le MJ a armé un test (ou qu'un résultat est affiché).",
+        "Always": "Toujours visible",
+        "Armed": "Seulement quand un test est armé"
+      },
+      "HudPosition": {
+        "Name": "Position du module NEXUS",
+        "Hint": "Coin de l'écran où s'affiche le module NEXUS.",
+        "Left": "En bas à gauche",
+        "Right": "En bas à droite"
       }
     },
     "Hud": {
@@ -90,7 +127,15 @@
       "Expand": "Déplier le module NEXUS",
       "Collapse": "Replier le module NEXUS",
       "Preview": "Prévisualiser le dispositif",
-      "Refused": "Lancement non retenu (personnage non possédé ?) : réessayez ou prévenez le MJ."
+      "Refused": "Lancement non retenu (personnage non possédé ?) : réessayez ou prévenez le MJ.",
+      "Device": "Dispositif NEXUS"
+    },
+    "Errors": {
+      "NoStore": "Stockage NEXUS introuvable",
+      "OtherGM": "Un autre MJ pilote le NEXUS",
+      "NoCharacter": "Aucun personnage pour lancer ce jet",
+      "OnlyArmingGM": "Seul le MJ qui a armé le jet peut le lancer en MJ",
+      "GMOffline": "Le MJ qui a armé le jet n'est pas connecté"
     }
   }
 }

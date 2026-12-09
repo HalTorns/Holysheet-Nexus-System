@@ -2,7 +2,7 @@
   "id": "nexus",
   "title": "Nexus System",
   "description": "Système de JDR narratif de science-fiction (Le Voile).",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "authors": [
     {
       "name": "HalTorns"
@@ -30,8 +30,8 @@
     },
     {
       "lang": "en",
-      "name": "English (textes en français)",
-      "path": "lang/fr.json"
+      "name": "English",
+      "path": "lang/en.json"
     }
   ],
   "socket": true,

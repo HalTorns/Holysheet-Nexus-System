@@ -98,6 +98,18 @@ Garanties et limites :
 
 Règle d'intégrité : `CharacterData.validateJoint` refuse toute création ou mise à jour (même partielle, par macro) qui laisserait deux rangs identiques ; Foundry affiche l'erreur et n'enregistre rien.
 
+## Réglages (Paramètres > Configurer les paramètres > Nexus System)
+
+| Réglage                       | Portée      | Valeurs                                                                |
+| ----------------------------- | ----------- | ---------------------------------------------------------------------- |
+| Langue / Language (Nexus)     | utilisateur | Automatique · Français · English (rechargement)                        |
+| Activer le dispositif NEXUS   | monde       | oui / non : non = module NEXUS masqué pour tous, jeu aux dés seulement |
+| Module NEXUS côté joueurs     | monde       | Toujours visible · Seulement quand un test est armé                    |
+| Durée de l'animation NEXUS    | monde       | Courte 1,5 s · Normale 3 s · Longue 5 s                                |
+| Résultat NEXUS dans le chat   | monde       | Public · MJ et lanceur seulement · Aucun message                       |
+| Position du module NEXUS      | utilisateur | En bas à gauche · En bas à droite                                      |
+| Animation du dispositif NEXUS | utilisateur | Toujours · Automatique · Jamais                                        |
+
 ## Objets
 
 Onglet **Objets → Créer un objet**, type _Objet_. La fiche reprend la charte NEXUS : image, nom, quantité (entier ≥ 0, 1 par défaut) et description (texte simple, retours à la ligne conservés).
@@ -143,7 +155,7 @@ scripts/         outillage (jonction Foundry, archive zip)
 ## Décisions techniques
 
 - **Boilerplate** : [Nyukhu/fvtt-ts-react-boilerplate](https://github.com/Nyukhu/fvtt-ts-react-boilerplate) (MIT, notice conservée dans `LICENSE-boilerplate.txt`), modernisé : React 19, Vite 7, Vitest 4, fvtt-types 14 beta ; type Item et Sass retirés.
-- **Langue** : système en français uniquement. `lang/fr.json` est aussi déclaré pour `en`, afin que les textes s'affichent même avec un client Foundry en anglais.
+- **Langue** : français et anglais (`lang/fr.json`, `lang/en.json`). Réglage par utilisateur **Langue / Language (Nexus)** : Automatique (langue de Foundry ; anglais si ce n'est pas le français), Français ou English. Les données du domaine (attributs, archétypes, résultats) restent écrites en français dans `src/domain/` ; leur traduction anglaise est dans `en.json` sous `NEXUS.Data`. Les messages de chat NEXUS sont réécrits dans la langue de chaque lecteur.
 - **Types** : `fvtt-types` 14 est en beta et peut être en retard sur l'API v14 ; les écarts seront signalés ici plutôt que contournés par `any`.
 - React et ReactDOM sont embarqués dans `dist/system.mjs` (Foundry ne résout pas les imports npm).
 

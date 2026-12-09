@@ -1,10 +1,12 @@
 import "./styles/theme.css";
 import { addCatalogButton, openCatalog } from "./foundry/applications/catalog";
-import { mountHud, registerHudClientSetting, renderHud } from "./foundry/hud";
+import { alignRight, mountHud, placeHud, registerHudClientSetting, renderHud } from "./foundry/hud";
+import { registerSettings } from "./foundry/settings";
 import { CharacterData } from "./foundry/models/character.model";
 import { ObjectData } from "./foundry/models/object.model";
 import {
   ensureStore,
+  localizeChat,
   onLaunch,
   registerHudSetting,
   resumeLaunches,
@@ -14,6 +16,10 @@ import { CharacterSheet } from "./foundry/sheets/character-sheet";
 import { ObjectSheet } from "./foundry/sheets/object-sheet";
 
 Hooks.once("init", () => {
+  registerSettings(
+    () => renderHud(),
+    () => placeHud()
+  );
   CONFIG.Actor.dataModels.character = CharacterData;
 
   foundry.applications.apps.DocumentSheetConfig.registerSheet(Actor, "nexus", CharacterSheet, {
@@ -74,3 +80,11 @@ for (const hook of [
 Hooks.on("renderActorDirectory", (_app: unknown, element: HTMLElement) =>
   addCatalogButton(element)
 );
+
+Hooks.on("renderChatMessageHTML", (message: ChatMessage.Implementation, html: HTMLElement) =>
+  localizeChat(message, html)
+);
+
+// Module NEXUS à droite : suivre la barre latérale (repli, redimensionnement).
+Hooks.on("collapseSidebar", () => window.setTimeout(alignRight, 300));
+window.addEventListener("resize", () => alignRight());

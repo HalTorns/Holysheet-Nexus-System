@@ -1,8 +1,9 @@
-import { ATTRIBUTE_INFO, type Mastery } from "../../domain/attributes";
+import type { Mastery } from "../../domain/attributes";
+import type { Attribute } from "../../domain/attributes";
 import {
   OUTCOME_INFO,
-  REVEAL_MS,
   calculateThreshold,
+  type NexusOutcome,
   resolveOutcome
 } from "../../domain/nexus-engine";
 import {
@@ -17,6 +18,8 @@ import {
   type SetupPatch
 } from "./hud-state";
 import type { NexusRequest } from "./requests";
+import { attributeName, localize, outcomeEffect, outcomeLabel } from "../../i18n";
+import { chatMode, revealMs } from "../settings";
 
 const STORE_NAME = "NEXUS — jets (MJ)";
 
@@ -67,7 +70,7 @@ export const readRequests = (): Record<string, NexusRequest> =>
 
 async function writeRequest(request: NexusRequest) {
   const store = getStore();
-  if (!store) throw new Error("Stockage NEXUS introuvable");
+  if (!store) throw new Error(localize("NEXUS.Errors.NoStore"));
   await store.update({ flags: { nexus: { requests: { [request.id]: request } } } });
 }
 
@@ -85,7 +88,7 @@ export function canEditHud() {
 }
 
 function requireActiveGM() {
-  if (!canEditHud()) throw new Error("Un autre MJ pilote le NEXUS");
+  if (!canEditHud()) throw new Error(localize("NEXUS.Errors.OtherGM"));
 }
 
 export async function updateSetup(patch: SetupPatch) {
@@ -95,7 +98,7 @@ export async function updateSetup(patch: SetupPatch) {
 
 export async function armHud() {
   requireActiveGM();
-  if (!getStore()) throw new Error("Stockage NEXUS introuvable");
+  if (!getStore()) throw new Error(localize("NEXUS.Errors.NoStore"));
   const armId = foundry.utils.randomID();
   const gmId = game.user!.id!;
   await mutateHud((state) => arm(state, armId, gmId));
@@ -121,13 +124,12 @@ export async function launch() {
   const hud = readHud();
   const user = game.user;
   if (!user || launchError(hud, hud.armId)) return;
-  if (!rollerActor(user)) throw new Error("Aucun personnage pour lancer ce jet");
+  if (!rollerActor(user)) throw new Error(localize("NEXUS.Errors.NoCharacter"));
   if (user.isGM) {
-    if (hud.gmId !== user.id) throw new Error("Seul le MJ qui a armé le jet peut le lancer en MJ");
+    if (hud.gmId !== user.id) throw new Error(localize("NEXUS.Errors.OnlyArmingGM"));
     return onLaunch(hud.armId, user.id!); // le MJ lance localement
   }
-  if (!game.users?.get(hud.gmId)?.active)
-    throw new Error("Le MJ qui a armé le jet n'est pas connecté");
+  if (!game.users?.get(hud.gmId)?.active) throw new Error(localize("NEXUS.Errors.GMOffline"));
   await user.update({ flags: { nexus: { launch: { armId: hud.armId, at: Date.now() } } } });
 }
 
@@ -202,7 +204,7 @@ async function handleLaunch(armId: string, authorId: string) {
       updatedAt: Date.now()
     };
     await writeRequest(resolved); // persister avant de publier
-    await deliver(resolved, REVEAL_MS);
+    await deliver(resolved, revealMs());
   } finally {
     inFlight.delete(armId);
     refreshHud(); // ex. afficher « Jet interrompu » sans attendre un autre rendu
@@ -314,25 +316,51 @@ const escape = (text: string) =>
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!
   );
 
-async function postChat(request: NexusRequest) {
-  // Coupure entre le message et son marqueur : ne pas reposter un message déjà présent.
-  if (game.messages?.some((m) => m.getFlag("nexus", "requestId") === request.id)) return;
-  const actor = (await fromUuid(request.actorUuid)) as Actor.Stored | null;
-  const info = OUTCOME_INFO[request.outcome!];
+/** Contenu du message NEXUS, dans la langue de chaque lecteur (réécrit au rendu). */
+export function chatHtml(attribute: Attribute, outcome: NexusOutcome): string {
+  const info = OUTCOME_INFO[outcome];
   const cells = [0, 1, 2, 3, 4]
     .map(
       (i) =>
         `<span class="nexus-chat__cell"${i < info.cells ? ` style="background:${info.color}"` : ""}></span>`
     )
     .join("");
+  return `<header class="nexus-mono">NEXUS · ${escape(attributeName(attribute))}</header>
+  <div class="nexus-chat__cells">${cells}</div>
+  <p><strong style="color:${info.color}">${escape(outcomeLabel(outcome))}</strong> — ${escape(outcomeEffect(outcome))}</p>`;
+}
+
+/** Hook renderChatMessageHTML : traduit le message NEXUS pour ce client. */
+export function localizeChat(message: ChatMessage.Implementation, html: HTMLElement) {
+  const attribute = message.getFlag("nexus", "attribute") as Attribute | undefined;
+  const outcome = message.getFlag("nexus", "outcome") as NexusOutcome | undefined;
+  const box = html.querySelector(".nexus-chat");
+  if (attribute && outcome && box && OUTCOME_INFO[outcome])
+    box.innerHTML = chatHtml(attribute, outcome);
+}
+
+async function postChat(request: NexusRequest) {
+  const mode = chatMode();
+  if (mode === "none") return;
+  // Coupure entre le message et son marqueur : ne pas reposter un message déjà présent.
+  if (game.messages?.some((m) => m.getFlag("nexus", "requestId") === request.id)) return;
+  const actor = (await fromUuid(request.actorUuid)) as Actor.Stored | null;
+  const whisper =
+    mode === "private"
+      ? [
+          ...new Set([
+            ...(game.users?.filter((u) => u.isGM).map((u) => u.id!) ?? []),
+            request.recipientId
+          ])
+        ]
+      : [];
   // Message NEXUS dédié (pas Roll.toMessage) : ni D100 ni seuil.
   await ChatMessage.create({
     speaker: actor ? ChatMessage.getSpeaker({ actor }) : { alias: request.actorName },
-    content: `<div class="nexus nexus-chat">
-  <header class="nexus-mono">NEXUS · ${escape(ATTRIBUTE_INFO[request.attribute].name)}</header>
-  <div class="nexus-chat__cells">${cells}</div>
-  <p><strong style="color:${info.color}">${info.label}</strong> — ${info.effect}</p>
-</div>`,
-    flags: { nexus: { requestId: request.id, outcome: request.outcome } }
+    content: `<div class="nexus nexus-chat">${chatHtml(request.attribute, request.outcome!)}</div>`,
+    whisper,
+    flags: {
+      nexus: { requestId: request.id, outcome: request.outcome, attribute: request.attribute }
+    }
   });
 }

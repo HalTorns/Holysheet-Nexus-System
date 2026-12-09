@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ARCHETYPES } from "../domain/archetypes";
-import { ATTRIBUTES, ATTRIBUTE_INFO, type Attribute } from "../domain/attributes";
-import { localize } from "../i18n";
+import { ATTRIBUTES, type Attribute } from "../domain/attributes";
+import { localize, archetypeDescription, archetypeName, attributeName } from "../i18n";
 
 const normalize = (text: string) =>
   text
@@ -18,7 +18,7 @@ export function filterCatalog(query: string, archetypeId: string, dominant: Attr
       specializations: archetype.specializations.filter(
         (s) =>
           (!dominant || s.dominant === dominant) &&
-          (!q || normalize(`${s.name} ${archetype.name}`).includes(q))
+          (!q || normalize(`${archetypeName(s)} ${archetypeName(archetype)}`).includes(q))
       )
     }))
     .filter((group) => group.specializations.length > 0);
@@ -48,7 +48,7 @@ export function ArchetypeCatalog() {
           <option value="">{localize("NEXUS.Catalog.AllArchetypes")}</option>
           {ARCHETYPES.map((a) => (
             <option key={a.id} value={a.id}>
-              {a.name}
+              {archetypeName(a)}
             </option>
           ))}
         </select>
@@ -60,7 +60,7 @@ export function ArchetypeCatalog() {
           <option value="">{localize("NEXUS.Catalog.AllDominants")}</option>
           {ATTRIBUTES.map((key) => (
             <option key={key} value={key}>
-              {ATTRIBUTE_INFO[key].name}
+              {attributeName(key)}
             </option>
           ))}
         </select>
@@ -69,10 +69,10 @@ export function ArchetypeCatalog() {
       {groups.map(({ archetype, specializations }) => (
         <article key={archetype.id} className="nexus-card">
           <h2>
-            {archetype.name}{" "}
+            {archetypeName(archetype)}{" "}
             <span className="nexus-mono nexus-muted">{archetype.attributes.join(" · ")}</span>
           </h2>
-          <p className="nexus-muted">{archetype.description}</p>
+          <p className="nexus-muted">{archetypeDescription(archetype)}</p>
           <table className="nexus-table">
             <thead>
               <tr>
@@ -85,8 +85,8 @@ export function ArchetypeCatalog() {
               {specializations.map((s) => (
                 <tr key={s.id}>
                   <td className="nexus-mono">{s.dominant}</td>
-                  <td>{s.name}</td>
-                  <td>{s.description}</td>
+                  <td>{archetypeName(s)}</td>
+                  <td>{archetypeDescription(s)}</td>
                 </tr>
               ))}
             </tbody>

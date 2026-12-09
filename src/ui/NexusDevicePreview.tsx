@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { OUTCOMES, OUTCOME_INFO, type NexusOutcome } from "../domain/nexus-engine";
-import { localize } from "../i18n";
+import { OUTCOMES, type NexusOutcome } from "../domain/nexus-engine";
+import { localize, outcomeLabel } from "../i18n";
 import { NexusDevice, type DevicePhase } from "./NexusDevice";
 
 /** Prévisualisation déterministe des cinq résultats, sans jet (spec §9). */
@@ -28,7 +28,7 @@ export function NexusDevicePreview() {
       <div className="nexus-actions">
         {OUTCOMES.map((o) => (
           <button key={o} type="button" onClick={() => play(o)}>
-            {OUTCOME_INFO[o].label}
+            {outcomeLabel(o)}
           </button>
         ))}
       </div>
