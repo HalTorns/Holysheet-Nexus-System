@@ -142,8 +142,9 @@
       "Hint": "Créer un personnage à partir du fichier JSON du créateur en ligne",
       "Done": "Personnage importé : {name}",
       "Failed": "Import impossible : {reason}",
-      "NoPortrait": "Portrait non importé (droit de téléversement requis) : portrait par défaut utilisé.",
+      "NoPortrait": "Portrait non importé (droits sur les fichiers insuffisants ou erreur de dépôt) : portrait par défaut utilisé. Importe plutôt en MJ.",
       "Errors": {
+        "size": "le fichier est trop volumineux",
         "json": "le fichier n'est pas un JSON valide",
         "format": "ce n'est pas un personnage du créateur Nexus",
         "version": "version du fichier non prise en charge",

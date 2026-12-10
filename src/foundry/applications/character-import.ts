@@ -1,4 +1,5 @@
 import {
+  IMPORT_MAX_FILE,
   parseCharacterFile,
   portraitFileName,
   type ImportedCharacter,
@@ -9,8 +10,22 @@ import { PLACEHOLDER_PORTRAIT } from "../models/character.model";
 
 const FilePicker = () => foundry.applications.apps.FilePicker.implementation;
 
+/** Texte localisé avec valeurs échappées (les notifications de Foundry interprètent le HTML). */
 const format = (key: string, data: Record<string, string>) =>
-  localize(key).replace(/\{(\w+)\}/g, (_m, name: string) => data[name] ?? "");
+  localize(key).replace(/\{(\w+)\}/g, (_m, name: string) =>
+    foundry.utils.escapeHTML(data[name] ?? "")
+  );
+
+const fail = (reason: string) =>
+  ui.notifications?.error(
+    format("NEXUS.Import.Failed", { reason: localize(`NEXUS.Import.Errors.${reason}`) })
+  );
+
+/** Téléverser et créer le dossier : MJ ou assistant, ou utilisateur avec les droits fichiers. */
+const canStorePortrait = () =>
+  !!game.user &&
+  (game.user.isGM ||
+    (game.user.hasPermission("FILES_UPLOAD") && game.user.hasPermission("FILES_BROWSE")));
 
 /** Crée le dossier des portraits importés du monde s'il n'existe pas encore. */
 async function ensureFolder(folder: string) {
@@ -23,7 +38,7 @@ async function ensureFolder(folder: string) {
 
 /** Dépose le portrait dans le dossier du monde ; renvoie son chemin, ou null si impossible. */
 async function uploadPortrait(character: ImportedCharacter, portrait: ImportedPortrait) {
-  if (!game.user?.hasPermission("FILES_UPLOAD")) return null;
+  if (!canStorePortrait()) return null;
   try {
     const folder = `worlds/${game.world?.id ?? "world"}/nexus-portraits`;
     await ensureFolder(folder);
@@ -41,13 +56,9 @@ async function uploadPortrait(character: ImportedCharacter, portrait: ImportedPo
 
 /** Crée l'acteur depuis un fichier JSON du créateur en ligne puis ouvre sa fiche. */
 export async function importCharacterFile(file: File) {
+  if (file.size > IMPORT_MAX_FILE) return void fail("size");
   const parsed = parseCharacterFile(await foundry.utils.readTextFromFile(file));
-  if (!parsed.ok) {
-    ui.notifications?.error(
-      format("NEXUS.Import.Failed", { reason: localize(`NEXUS.Import.Errors.${parsed.error}`) })
-    );
-    return;
-  }
+  if (!parsed.ok) return void fail(parsed.error);
   const character = parsed.character;
   let img = PLACEHOLDER_PORTRAIT;
   if (character.portrait) {
@@ -64,7 +75,8 @@ export async function importCharacterFile(file: File) {
     flags: { nexus: { importId: character.id } }
   } as Parameters<typeof Actor.implementation.create>[0]);
   const actor = Array.isArray(created) ? created[0] : created;
-  if (!actor) return;
+  // Création annulée (hook preCreateActor) : le portrait déjà déposé reste dans le dossier.
+  if (!actor) return void fail("create");
   ui.notifications?.info(format("NEXUS.Import.Done", { name: character.name }));
   void actor.sheet?.render(true);
 }
@@ -79,9 +91,7 @@ function pickFile() {
     if (file)
       importCharacterFile(file).catch((error: unknown) => {
         console.error("NEXUS | import", error);
-        ui.notifications?.error(
-          format("NEXUS.Import.Failed", { reason: localize("NEXUS.Import.Errors.create") })
-        );
+        fail("create");
       });
   });
   input.click();

@@ -357,8 +357,9 @@
       "Hint": "Create a character from the online creator's JSON file",
       "Done": "Character imported: {name}",
       "Failed": "Import failed: {reason}",
-      "NoPortrait": "Portrait not imported (upload permission required): default portrait used.",
+      "NoPortrait": "Portrait not imported (insufficient file permissions or upload error): default portrait used. Import as GM instead.",
       "Errors": {
+        "size": "the file is too large",
         "json": "the file is not valid JSON",
         "format": "this is not a Nexus creator character",
         "version": "unsupported file version",
