@@ -351,6 +351,24 @@
       "NoCharacter": "No character to roll this test",
       "OnlyArmingGM": "Only the GM who armed the test can roll it as GM",
       "GMOffline": "The GM who armed the test is not connected"
+    },
+    "Import": {
+      "Button": "Import a character",
+      "Hint": "Create a character from the online creator's JSON file",
+      "Done": "Character imported: {name}",
+      "Failed": "Import failed: {reason}",
+      "NoPortrait": "Portrait not imported (upload permission required): default portrait used.",
+      "Errors": {
+        "json": "the file is not valid JSON",
+        "format": "this is not a Nexus creator character",
+        "version": "unsupported file version",
+        "name": "name missing or too long",
+        "age": "invalid age",
+        "origin": "origin missing or too long",
+        "attributes": "attributes must be a permutation of 1 to 5",
+        "portrait": "invalid portrait (WebP or JPEG expected)",
+        "create": "error while creating the actor"
+      }
     }
   }
 }

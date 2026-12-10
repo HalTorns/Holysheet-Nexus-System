@@ -1,5 +1,6 @@
 import "./styles/theme.css";
 import { addCatalogButton, openCatalog } from "./foundry/applications/catalog";
+import { addImportButton } from "./foundry/applications/character-import";
 import { alignRight, mountHud, placeHud, registerHudClientSetting, renderHud } from "./foundry/hud";
 import { registerSettings } from "./foundry/settings";
 import { initLanguage } from "./i18n";
@@ -80,9 +81,10 @@ for (const hook of [
   Hooks.on(hook, () => renderHud());
 }
 
-Hooks.on("renderActorDirectory", (_app: unknown, element: HTMLElement) =>
-  addCatalogButton(element)
-);
+Hooks.on("renderActorDirectory", (_app: unknown, element: HTMLElement) => {
+  addCatalogButton(element);
+  addImportButton(element);
+});
 
 Hooks.on("renderChatMessageHTML", (message: ChatMessage.Implementation, html: HTMLElement) =>
   localizeChat(message, html)

@@ -60,6 +60,10 @@ Reconstruit `dist/` à chaque sauvegarde ; recharger ensuite le monde dans Found
 3. Lancer le monde, rejoindre en **Gamemaster** (définir un mot de passe MJ dans _User Management_ si le serveur est exposé).
 4. **Actors → Create Actor**, type _Personnage_ : la fiche s'ouvre avec un portrait neutre et la permutation par défaut (FOR 5 · DEX 4 · INT 3 · CHA 2 · END 1 → Armurier / Artilleur).
 
+## Importer un personnage du créateur en ligne
+
+Bouton **Importer un personnage** en bas de l'onglet Acteurs (visible pour qui peut créer des acteurs) : choisir le fichier `nexus-<nom>.json` exporté par le créateur (`nexus.holysheet.fr/creer/`). Nom, âge, origine et attributs sont repris ; archétype et spécialisation sont recalculés par le système. Le portrait est déposé dans `worlds/<monde>/nexus-portraits/` (droit de téléversement requis, sinon portrait par défaut). Un fichier invalide est refusé avec la raison.
+
 ## Recette fiche (étape 2)
 
 1. Créer **Lyra Kess**, ⚙ → âge 27, origine « Ceinture d'Orion », classement DEX › FOR › CHA › END › INT (FOR 4 / DEX 5 / INT 1 / CHA 3 / END 2) → **Enregistrer** : _Mercenaire / Duelliste_, radar correspondant, aucun talent.

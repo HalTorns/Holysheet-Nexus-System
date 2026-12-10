@@ -136,6 +136,24 @@
       "NoCharacter": "Aucun personnage pour lancer ce jet",
       "OnlyArmingGM": "Seul le MJ qui a armé le jet peut le lancer en MJ",
       "GMOffline": "Le MJ qui a armé le jet n'est pas connecté"
+    },
+    "Import": {
+      "Button": "Importer un personnage",
+      "Hint": "Créer un personnage à partir du fichier JSON du créateur en ligne",
+      "Done": "Personnage importé : {name}",
+      "Failed": "Import impossible : {reason}",
+      "NoPortrait": "Portrait non importé (droit de téléversement requis) : portrait par défaut utilisé.",
+      "Errors": {
+        "json": "le fichier n'est pas un JSON valide",
+        "format": "ce n'est pas un personnage du créateur Nexus",
+        "version": "version du fichier non prise en charge",
+        "name": "nom manquant ou trop long",
+        "age": "âge invalide",
+        "origin": "origine manquante ou trop longue",
+        "attributes": "les attributs doivent former une permutation de 1 à 5",
+        "portrait": "portrait invalide (WebP ou JPEG attendu)",
+        "create": "erreur lors de la création de l'acteur"
+      }
     }
   }
 }

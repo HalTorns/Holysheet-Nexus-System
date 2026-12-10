@@ -354,7 +354,8 @@
   background: none;
 }
 
-.nexus-catalog-button {
+.nexus-catalog-button,
+.nexus-import-button {
   width: 100%;
   margin-top: 0.25rem;
 }
