@@ -2,6 +2,7 @@ import en from "../public/lang/en.json";
 import fr from "../public/lang/fr.json";
 import { ATTRIBUTE_INFO, MASTERY_LABELS, type Attribute, type Mastery } from "./domain/attributes";
 import type { Archetype, Specialization } from "./domain/archetypes";
+import { sanitizeOverrides, type CatalogOverrides } from "./domain/catalog-overrides";
 import { OUTCOME_INFO, type NexusOutcome } from "./domain/nexus-engine";
 
 export type Lang = "fr" | "en";
@@ -81,7 +82,18 @@ export const masteryLabel = (m: Mastery) => data(`Mastery.${m}`, MASTERY_LABELS[
 export const outcomeLabel = (o: NexusOutcome) => data(`Outcome.${o}.Label`, OUTCOME_INFO[o].label);
 export const outcomeEffect = (o: NexusOutcome) =>
   data(`Outcome.${o}.Effect`, OUTCOME_INFO[o].effect);
-export const archetypeName = (a: Archetype | Specialization) =>
+
+/** Textes du catalogue modifiés par le MJ : affichés tels quels, dans toutes les langues. */
+let overrides: CatalogOverrides = {};
+export const setCatalogOverrides = (value: unknown) => (overrides = sanitizeOverrides(value));
+
+/** Texte d'origine (traduit), sans les modifications du MJ. */
+export const defaultArchetypeName = (a: Archetype | Specialization) =>
   data(`Archetype.${a.id}.Name`, a.name);
-export const archetypeDescription = (a: Archetype | Specialization) =>
+export const defaultArchetypeDescription = (a: Archetype | Specialization) =>
   data(`Archetype.${a.id}.Description`, a.description);
+
+export const archetypeName = (a: Archetype | Specialization) =>
+  overrides[a.id]?.name ?? defaultArchetypeName(a);
+export const archetypeDescription = (a: Archetype | Specialization) =>
+  overrides[a.id]?.description ?? defaultArchetypeDescription(a);

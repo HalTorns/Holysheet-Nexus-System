@@ -94,3 +94,14 @@ export const hudPosition = () => read<"left" | "right">("hudPosition", "left");
 export const chatMode = () => read<"public" | "private" | "none">("chatMode", "public");
 export const chaseMs = () => chaseMsFor(read("animationDuration", "normal"));
 export const revealMs = () => revealMsFor(chaseMs());
+
+/** Textes du catalogue modifiés par le MJ (réglage de monde caché, édité depuis le catalogue). */
+export function registerCatalogSetting(onChange: (value: unknown) => void) {
+  game.settings?.register("nexus", "catalogOverrides", {
+    scope: "world",
+    config: false,
+    type: Object,
+    default: {},
+    onChange
+  });
+}

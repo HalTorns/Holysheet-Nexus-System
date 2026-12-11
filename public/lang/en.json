@@ -58,7 +58,17 @@
       "Dominant": "Dominant",
       "AllDominants": "All attributes",
       "Description": "Description",
-      "Empty": "No specialization matches."
+      "Empty": "No specialization matches.",
+      "Edit": {
+        "Start": "Edit names and descriptions",
+        "Hint": "Edited texts are shown to everyone, in every language.",
+        "Name": "Name",
+        "Description": "Description",
+        "Reset": "Restore the original text",
+        "ResetAll": "Restore all",
+        "Cancel": "Cancel",
+        "Save": "Save"
+      }
     },
     "Settings": {
       "Animation": {

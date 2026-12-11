@@ -318,12 +318,34 @@
 .nexus .nexus-catalog__filters {
   z-index: 1;
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: 2fr 1fr 1fr auto;
   gap: 0.5rem;
   position: sticky;
   top: 0;
   background: var(--nx-bg);
   padding-bottom: 0.5rem;
+}
+
+.nexus .nexus-catalog__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.nexus .nexus-catalog__toolbar span {
+  flex: 1;
+}
+.nexus .nexus-catalog__toolbar button {
+  width: auto;
+}
+.nexus .nexus-catalog__name {
+  width: auto;
+  min-width: 12rem;
+}
+.nexus .nexus-catalog__description {
+  width: 100%;
+  resize: vertical;
+  font: inherit;
 }
 
 .nexus .nexus-catalog h2 {

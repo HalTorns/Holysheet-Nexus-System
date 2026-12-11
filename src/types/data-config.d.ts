@@ -28,5 +28,6 @@ declare module "fvtt-types/configuration" {
     "nexus.chatMode": "public" | "private" | "none";
     "nexus.hudPlayers": "always" | "armed";
     "nexus.hudPosition": "left" | "right";
+    "nexus.catalogOverrides": Record<string, unknown>;
   }
 }

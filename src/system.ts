@@ -2,8 +2,8 @@ import "./styles/theme.css";
 import { addCatalogButton, openCatalog } from "./foundry/applications/catalog";
 import { addImportButton } from "./foundry/applications/character-import";
 import { alignRight, mountHud, placeHud, registerHudClientSetting, renderHud } from "./foundry/hud";
-import { registerSettings } from "./foundry/settings";
-import { initLanguage } from "./i18n";
+import { registerCatalogSetting, registerSettings } from "./foundry/settings";
+import { initLanguage, setCatalogOverrides } from "./i18n";
 import { CharacterData } from "./foundry/models/character.model";
 import { ObjectData } from "./foundry/models/object.model";
 import {
@@ -50,8 +50,25 @@ Hooks.once("init", () => {
   registerHudSetting(() => renderHud());
   setHudRefresh(renderHud);
   registerHudClientSetting();
+  registerCatalogSetting((value) => {
+    setCatalogOverrides(value);
+    rerenderNexusWindows();
+  });
 
   (game as { nexus?: unknown }).nexus = { openCatalog };
+});
+
+/** Catalogue, fiches et module NEXUS réaffichés après une modification des textes du catalogue. */
+function rerenderNexusWindows() {
+  for (const app of foundry.applications.instances.values()) {
+    const classes = (app.options as { classes?: string[] }).classes ?? [];
+    if (app.rendered && classes.includes("nexus")) void app.render();
+  }
+  renderHud();
+}
+
+Hooks.once("setup", () => {
+  setCatalogOverrides(game.settings?.get("nexus", "catalogOverrides"));
 });
 
 Hooks.once("ready", async () => {

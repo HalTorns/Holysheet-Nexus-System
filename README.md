@@ -60,6 +60,10 @@ Reconstruit `dist/` à chaque sauvegarde ; recharger ensuite le monde dans Found
 3. Lancer le monde, rejoindre en **Gamemaster** (définir un mot de passe MJ dans _User Management_ si le serveur est exposé).
 4. **Actors → Create Actor**, type _Personnage_ : la fiche s'ouvre avec un portrait neutre et la permutation par défaut (FOR 5 · DEX 4 · INT 3 · CHA 2 · END 1 → Armurier / Artilleur).
 
+## Modifier le catalogue (MJ)
+
+Dans le **Catalogue NEXUS**, le MJ voit un crayon : il rend modifiables le nom et la description de chaque archétype et spécialisation (↺ rétablit le texte d'origine, « Tout rétablir » remet tout le catalogue). Les textes sont enregistrés dans le monde (réglage caché `catalogOverrides`) et remplacent les textes d'origine partout (catalogue, fiche, recherche), pour tous les joueurs et dans toutes les langues. Les règles (attributs, dominantes) ne changent pas.
+
 ## Importer un personnage du créateur en ligne
 
 Bouton **Importer un personnage** en bas de l'onglet Acteurs (visible pour qui peut créer des acteurs) : choisir le fichier `nexus-<nom>.json` exporté par le créateur (`nexus.holysheet.fr/creer/`). Nom, âge, origine et attributs sont repris ; archétype et spécialisation sont recalculés par le système. Le portrait est déposé dans `worlds/<monde>/nexus-portraits/` (droit de téléversement requis, sinon portrait par défaut). Un fichier invalide est refusé avec la raison.
