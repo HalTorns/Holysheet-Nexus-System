@@ -11,8 +11,15 @@ export class CatalogApplication extends ReactApplication {
     window: { title: "NEXUS.Catalog.Title", resizable: true }
   };
 
+  override get title() {
+    return localize("NEXUS.Catalog.Title");
+  }
+
   protected content() {
-    return createElement(ArchetypeCatalog);
+    return createElement(ArchetypeCatalog, {
+      canEdit: !!game.user?.isGM,
+      onSave: (overrides) => game.settings!.set("nexus", "catalogOverrides", overrides)
+    });
   }
 }
 

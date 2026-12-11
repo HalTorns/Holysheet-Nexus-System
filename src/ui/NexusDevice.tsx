@@ -1,11 +1,7 @@
 import { useEffect, useState } from "react";
-import {
-  CHASE_MS,
-  LOCK_STEP_MS,
-  OUTCOME_INFO,
-  chaseDelays,
-  type NexusOutcome
-} from "../domain/nexus-engine";
+import { LOCK_STEP_MS, OUTCOME_INFO, chaseDelays, type NexusOutcome } from "../domain/nexus-engine";
+import { chaseMs } from "../foundry/settings";
+import { localize, outcomeEffect, outcomeLabel } from "../i18n";
 
 /** idle : éteint · waiting : chenillard en attente du résultat · result : chenillard ralenti, verrouillage, révélation. */
 export type DevicePhase = "idle" | "waiting" | "result";
@@ -70,6 +66,7 @@ export function NexusDevice({
         setLocked(5);
       } else {
         setLocked(0);
+        const CHASE_MS = chaseMs();
         let at = 0;
         for (const d of chaseDelays(CHASE_MS)) timers.push(window.setTimeout(step, (at += d)));
         timers.push(window.setTimeout(() => setPos(null), CHASE_MS));
@@ -88,7 +85,7 @@ export function NexusDevice({
 
   return (
     <figure className="nexus-device" data-phase={phase} aria-busy={phase === "waiting"}>
-      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label="Dispositif NEXUS">
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={localize("NEXUS.Hud.Device")}>
         <polygon className="nexus-device__casing" points={hexagon(C, C, 124, 30)} />
         <polygon className="nexus-device__rim" points={hexagon(C, C, 112, 30)} />
         {[0, 1, 2, 3, 4].map((i) => {
@@ -125,8 +122,8 @@ export function NexusDevice({
       <figcaption aria-live="polite">
         {revealed && (
           <>
-            <strong style={{ color }}>{OUTCOME_INFO[outcome].label}</strong>
-            <span>{OUTCOME_INFO[outcome].effect}</span>
+            <strong style={{ color }}>{outcomeLabel(outcome)}</strong>
+            <span>{outcomeEffect(outcome)}</span>
           </>
         )}
       </figcaption>

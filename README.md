@@ -60,6 +60,14 @@ Reconstruit `dist/` à chaque sauvegarde ; recharger ensuite le monde dans Found
 3. Lancer le monde, rejoindre en **Gamemaster** (définir un mot de passe MJ dans _User Management_ si le serveur est exposé).
 4. **Actors → Create Actor**, type _Personnage_ : la fiche s'ouvre avec un portrait neutre et la permutation par défaut (FOR 5 · DEX 4 · INT 3 · CHA 2 · END 1 → Armurier / Artilleur).
 
+## Modifier le catalogue (MJ)
+
+Dans le **Catalogue NEXUS**, le MJ voit un crayon : il rend modifiables le nom et la description de chaque archétype et spécialisation (↺ rétablit le texte d'origine, « Tout rétablir » remet tout le catalogue). Les textes sont enregistrés dans le monde (réglage caché `catalogOverrides`) et remplacent les textes d'origine partout (catalogue, fiche, recherche), pour tous les joueurs et dans toutes les langues. Les règles (attributs, dominantes) ne changent pas.
+
+## Importer un personnage du créateur en ligne
+
+Bouton **Importer un personnage** en bas de l'onglet Acteurs (visible pour qui peut créer des acteurs) : choisir le fichier `nexus-<nom>.json` exporté par le créateur (`nexus.holysheet.fr/creer/`). Nom, âge, origine et attributs sont repris ; archétype et spécialisation sont recalculés par le système. Le portrait est déposé dans `worlds/<monde>/nexus-portraits/` (droit de téléversement requis, sinon portrait par défaut). Un fichier invalide est refusé avec la raison.
+
 ## Recette fiche (étape 2)
 
 1. Créer **Lyra Kess**, ⚙ → âge 27, origine « Ceinture d'Orion », classement DEX › FOR › CHA › END › INT (FOR 4 / DEX 5 / INT 1 / CHA 3 / END 2) → **Enregistrer** : _Mercenaire / Duelliste_, radar correspondant, aucun talent.
@@ -97,6 +105,18 @@ Garanties et limites :
   - **Jamais** : le résultat s'affiche toujours immédiatement.
 
 Règle d'intégrité : `CharacterData.validateJoint` refuse toute création ou mise à jour (même partielle, par macro) qui laisserait deux rangs identiques ; Foundry affiche l'erreur et n'enregistre rien.
+
+## Réglages (Paramètres > Configurer les paramètres > Nexus System)
+
+| Réglage                       | Portée      | Valeurs                                                                |
+| ----------------------------- | ----------- | ---------------------------------------------------------------------- |
+| Langue / Language (Nexus)     | utilisateur | Automatique · Français · English (rechargement)                        |
+| Activer le dispositif NEXUS   | monde       | oui / non : non = module NEXUS masqué pour tous, jeu aux dés seulement |
+| Module NEXUS côté joueurs     | monde       | Toujours visible · Seulement quand un test est armé                    |
+| Durée de l'animation NEXUS    | monde       | Courte 1,5 s · Normale 3 s · Longue 5 s                                |
+| Résultat NEXUS dans le chat   | monde       | Public · MJ et lanceur seulement · Aucun message                       |
+| Position du module NEXUS      | utilisateur | En bas à gauche · En bas à droite                                      |
+| Animation du dispositif NEXUS | utilisateur | Toujours · Automatique · Jamais                                        |
 
 ## Objets
 
@@ -143,7 +163,7 @@ scripts/         outillage (jonction Foundry, archive zip)
 ## Décisions techniques
 
 - **Boilerplate** : [Nyukhu/fvtt-ts-react-boilerplate](https://github.com/Nyukhu/fvtt-ts-react-boilerplate) (MIT, notice conservée dans `LICENSE-boilerplate.txt`), modernisé : React 19, Vite 7, Vitest 4, fvtt-types 14 beta ; type Item et Sass retirés.
-- **Langue** : système en français uniquement. `lang/fr.json` est aussi déclaré pour `en`, afin que les textes s'affichent même avec un client Foundry en anglais.
+- **Langue** : français et anglais (`lang/fr.json`, `lang/en.json`). Réglage par utilisateur **Langue / Language (Nexus)** : Automatique (langue de Foundry ; anglais si ce n'est pas le français), Français ou English. Les données du domaine (attributs, archétypes, résultats) restent écrites en français dans `src/domain/` ; leur traduction anglaise est dans `en.json` sous `NEXUS.Data`. Les messages de chat NEXUS sont réécrits dans la langue de chaque lecteur.
 - **Types** : `fvtt-types` 14 est en beta et peut être en retard sur l'API v14 ; les écarts seront signalés ici plutôt que contournés par `any`.
 - React et ReactDOM sont embarqués dans `dist/system.mjs` (Foundry ne résout pas les imports npm).
 

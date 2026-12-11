@@ -1,0 +1,385 @@
+{
+  "TYPES": {
+    "Actor": {
+      "character": "Character"
+    },
+    "Item": {
+      "object": "Object"
+    }
+  },
+  "NEXUS": {
+    "Sheet": {
+      "Title": "Character sheet",
+      "Age": "Age",
+      "Years": "years old",
+      "Origin": "Origin",
+      "Archetype": "Archetype",
+      "Specialization": "Specialization",
+      "Profile": "NEXUS profile"
+    },
+    "Edit": {
+      "Open": "Edit sheet",
+      "Name": "Name",
+      "Portrait": "Change portrait",
+      "Ranking": "Attribute ranking",
+      "RankingHint": "Arrows: move · Alt + arrows or buttons: change rank",
+      "MoveUp": "Move up",
+      "MoveDown": "Move down",
+      "Save": "Save",
+      "Cancel": "Cancel",
+      "Conflict": "This sheet was changed meanwhile on the same fields. Cancel and start editing again."
+    },
+    "Object": {
+      "Title": "Object",
+      "Edit": "Edit object",
+      "Image": "Change image",
+      "Quantity": "Quantity",
+      "Description": "Description",
+      "NoDescription": "No description."
+    },
+    "Inventory": {
+      "Title": "Inventory",
+      "Create": "Create an object",
+      "NewObject": "New object",
+      "Open": "Open the object sheet",
+      "More": "Increase quantity",
+      "Less": "Decrease quantity",
+      "Delete": "Remove from inventory",
+      "Confirm": "Click again to confirm",
+      "Empty": "No objects.",
+      "EmptyHint": "No objects. Drag an object from the Items tab or a compendium, or create one with +."
+    },
+    "Catalog": {
+      "Title": "NEXUS catalog",
+      "Open": "NEXUS catalog",
+      "Search": "Search a specialization…",
+      "Archetype": "Archetype",
+      "AllArchetypes": "All archetypes",
+      "Dominant": "Dominant",
+      "AllDominants": "All attributes",
+      "Description": "Description",
+      "Empty": "No specialization matches.",
+      "Edit": {
+        "Start": "Edit names and descriptions",
+        "Hint": "Edited texts are shown to everyone, in every language.",
+        "Name": "Name",
+        "Description": "Description",
+        "Reset": "Restore the original text",
+        "ResetAll": "Restore all",
+        "Cancel": "Cancel",
+        "Save": "Save"
+      }
+    },
+    "Settings": {
+      "Animation": {
+        "Name": "NEXUS device animation",
+        "Hint": "Always: the chase animation plays even if Windows or the browser asks to reduce motion. Automatic: follows that preference. Never: the result is shown immediately.",
+        "Always": "Always",
+        "Auto": "Automatic (system preference)",
+        "Never": "Never"
+      },
+      "Language": {
+        "Name": "Language (Nexus)",
+        "Hint": "Language of the Nexus interface. Automatic: follows Foundry's language. Requires a reload.",
+        "Auto": "Automatic (Foundry language)",
+        "Fr": "Français",
+        "En": "English"
+      },
+      "Enabled": {
+        "Name": "Enable the NEXUS device",
+        "Hint": "Disabled: the NEXUS panel disappears for everyone; the table only uses dice."
+      },
+      "Duration": {
+        "Name": "NEXUS animation duration",
+        "Hint": "Length of the chase animation before the result is revealed.",
+        "Short": "Short (1.5 s)",
+        "Normal": "Normal (3 s)",
+        "Long": "Long (5 s)"
+      },
+      "Chat": {
+        "Name": "NEXUS result in chat",
+        "Hint": "Who sees the result message of a NEXUS test.",
+        "Public": "Public",
+        "Private": "GM and roller only",
+        "None": "No message"
+      },
+      "HudPlayers": {
+        "Name": "NEXUS panel for players",
+        "Hint": "Always visible, or only when the GM has armed a test (or a result is shown).",
+        "Always": "Always visible",
+        "Armed": "Only when a test is armed"
+      },
+      "HudPosition": {
+        "Name": "NEXUS panel position",
+        "Hint": "Screen corner where the NEXUS panel is shown.",
+        "Left": "Bottom left",
+        "Right": "Bottom right"
+      }
+    },
+    "Hud": {
+      "Attribute": "Attribute",
+      "Archetype": "Archetype",
+      "Specialization": "Specialization",
+      "Arm": "Arm the test",
+      "Rearm": "Re-arm",
+      "Disarm": "Disarm",
+      "Launch": "Roll the test",
+      "Armed": "Armed: first to roll",
+      "Disarmed": "Waiting for the GM",
+      "RolledBy": "Rolled by",
+      "GMOffline": "The GM who armed the test is not connected",
+      "NotAuthority": "Another GM drives the NEXUS: only they set, arm and roll.",
+      "Thresholds": "Thresholds",
+      "Threshold": "threshold",
+      "Interrupted": "Test interrupted before the roll: re-arm.",
+      "NoCharacter": "No character assigned: User Configuration > Character.",
+      "NoTokenGM": "Select a character token to roll as GM.",
+      "Expand": "Expand the NEXUS panel",
+      "Collapse": "Collapse the NEXUS panel",
+      "Preview": "Preview the device",
+      "Refused": "Roll not accepted (character not owned?): try again or tell the GM.",
+      "Device": "NEXUS device"
+    },
+    "Data": {
+      "Attribute": {
+        "FOR": {
+          "Name": "Strength",
+          "Description": "Physical power and handling loads."
+        },
+        "DEX": {
+          "Name": "Dexterity",
+          "Description": "Precision, agility and reflexes."
+        },
+        "INT": {
+          "Name": "Intelligence",
+          "Description": "Reasoning, science and technology."
+        },
+        "CHA": {
+          "Name": "Charisma",
+          "Description": "Influence, negotiation and command."
+        },
+        "END": {
+          "Name": "Endurance",
+          "Description": "Resilience, focus and perseverance."
+        }
+      },
+      "Mastery": {
+        "1": "Weak",
+        "2": "Frail",
+        "3": "Competent",
+        "4": "Strong",
+        "5": "Dominant"
+      },
+      "Outcome": {
+        "critical_failure": {
+          "Label": "Critical failure",
+          "Effect": "Goal not reached, and the situation worsens significantly."
+        },
+        "failure": {
+          "Label": "Failure",
+          "Effect": "Goal not reached."
+        },
+        "compromise": {
+          "Label": "Compromise",
+          "Effect": "Partial result or success at a cost."
+        },
+        "success": {
+          "Label": "Success",
+          "Effect": "Goal fully reached."
+        },
+        "critical_success": {
+          "Label": "Critical success",
+          "Effect": "Goal reached with an extra advantage."
+        }
+      },
+      "Archetype": {
+        "armorer": {
+          "Name": "Armorer",
+          "Description": "Mastery of weapons, their handling and their adaptation."
+        },
+        "gunner": {
+          "Name": "Gunner",
+          "Description": "Handles heavy weapons and bulky equipment."
+        },
+        "marksman": {
+          "Name": "Marksman",
+          "Description": "Excels at precise shots and observing targets."
+        },
+        "weapons_designer": {
+          "Name": "Designer",
+          "Description": "Designs, maintains and adapts weapon systems."
+        },
+        "mercenary": {
+          "Name": "Mercenary",
+          "Description": "Professional fighter, used to risky missions."
+        },
+        "assault": {
+          "Name": "Assaulter",
+          "Description": "Takes the initiative in confrontations and tough passages."
+        },
+        "duelist": {
+          "Name": "Duelist",
+          "Description": "Favors mobility, dodging and one-on-one fights."
+        },
+        "bounty_hunter": {
+          "Name": "Bounty hunter",
+          "Description": "Tracks people down and calls on professional contacts."
+        },
+        "brawler": {
+          "Name": "Brawler",
+          "Description": "Specialist of physical confrontation and close combat."
+        },
+        "colossus": {
+          "Name": "Colossus",
+          "Description": "Relies on raw power to overcome physical obstacles."
+        },
+        "pugilist": {
+          "Name": "Pugilist",
+          "Description": "Masters close-combat moves and techniques."
+        },
+        "unyielding": {
+          "Name": "Unyielding",
+          "Description": "Perseveres through prolonged effort and harsh conditions."
+        },
+        "strategist": {
+          "Name": "Strategist",
+          "Description": "Coordinates operations, plans ahead and leads the team."
+        },
+        "field_officer": {
+          "Name": "Field officer",
+          "Description": "Leads the team at the heart of operations."
+        },
+        "tactician": {
+          "Name": "Tactician",
+          "Description": "Analyzes complex situations and anticipates threats."
+        },
+        "commander": {
+          "Name": "Commander",
+          "Description": "Organizes allies and directs collective actions."
+        },
+        "mechanic": {
+          "Name": "Mechanic",
+          "Description": "Maintains, repairs and adapts machines and ships."
+        },
+        "machinist": {
+          "Name": "Machinist",
+          "Description": "Works on heavy machinery and improvises repairs."
+        },
+        "engineer": {
+          "Name": "Engineer",
+          "Description": "Diagnoses failures and understands complex mechanical systems."
+        },
+        "maintainer": {
+          "Name": "Maintainer",
+          "Description": "Keeps equipment running in difficult conditions."
+        },
+        "protector": {
+          "Name": "Protector",
+          "Description": "Ensures the safety and cohesion of companions."
+        },
+        "bodyguard": {
+          "Name": "Bodyguard",
+          "Description": "Directly protects companions from danger."
+        },
+        "mediator": {
+          "Name": "Mediator",
+          "Description": "Eases tensions and encourages cooperation."
+        },
+        "sentinel": {
+          "Name": "Sentinel",
+          "Description": "Watches over places and stays vigilant over time."
+        },
+        "ghost": {
+          "Name": "Ghost",
+          "Description": "Excels at infiltration, espionage and concealment."
+        },
+        "infiltrator": {
+          "Name": "Infiltrator",
+          "Description": "Moves discreetly through monitored spaces."
+        },
+        "digital_spy": {
+          "Name": "Digital spy",
+          "Description": "Gathers intelligence and hides digital traces."
+        },
+        "impostor": {
+          "Name": "Impostor",
+          "Description": "Takes on credible identities and defeats suspicion."
+        },
+        "tech": {
+          "Name": "Tech",
+          "Description": "Masters computer and electronic systems."
+        },
+        "technician": {
+          "Name": "Technician",
+          "Description": "Performs precise electronic work."
+        },
+        "architect": {
+          "Name": "Architect",
+          "Description": "Analyzes networks, software and computer systems."
+        },
+        "operator": {
+          "Name": "Operator",
+          "Description": "Keeps IT operations running in disrupted environments."
+        },
+        "wanderer": {
+          "Name": "Wanderer",
+          "Description": "Explores the unknown and gets by far from familiar territory."
+        },
+        "scout": {
+          "Name": "Scout",
+          "Description": "Finds routes and reconnoiters unknown territory."
+        },
+        "smuggler": {
+          "Name": "Smuggler",
+          "Description": "Uses informal networks and finds rare resources."
+        },
+        "explorer": {
+          "Name": "Explorer",
+          "Description": "Adapts to hostile environments and long expeditions."
+        },
+        "lab_rat": {
+          "Name": "Lab rat",
+          "Description": "Studies life, science and unknown phenomena."
+        },
+        "researcher": {
+          "Name": "Researcher",
+          "Description": "Analyzes scientific phenomena and unknown discoveries."
+        },
+        "physician": {
+          "Name": "Physician",
+          "Description": "Treats people and makes their care easier."
+        },
+        "experimenter": {
+          "Name": "Experimenter",
+          "Description": "Runs experiments in difficult or unusual conditions."
+        }
+      }
+    },
+    "Errors": {
+      "NoStore": "NEXUS storage not found",
+      "OtherGM": "Another GM drives the NEXUS",
+      "NoCharacter": "No character to roll this test",
+      "OnlyArmingGM": "Only the GM who armed the test can roll it as GM",
+      "GMOffline": "The GM who armed the test is not connected"
+    },
+    "Import": {
+      "Button": "Import a character",
+      "Hint": "Create a character from the online creator's JSON file",
+      "Done": "Character imported: {name}",
+      "Failed": "Import failed: {reason}",
+      "NoPortrait": "Portrait not imported (insufficient file permissions or upload error): default portrait used. Import as GM instead.",
+      "Errors": {
+        "size": "the file is too large",
+        "json": "the file is not valid JSON",
+        "format": "this is not a Nexus creator character",
+        "version": "unsupported file version",
+        "name": "name missing or too long",
+        "age": "invalid age",
+        "origin": "origin missing or too long",
+        "attributes": "attributes must be a permutation of 1 to 5",
+        "portrait": "invalid portrait (WebP or JPEG expected)",
+        "create": "error while creating the actor"
+      }
+    }
+  }
+}

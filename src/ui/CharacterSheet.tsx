@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import type { Attributes } from "../domain/attributes";
 import { resolveCharacterProfile } from "../domain/character-profile";
-import { localize } from "../i18n";
+import { localize, archetypeDescription, archetypeName } from "../i18n";
 import { AttributeEditor } from "./AttributeEditor";
 import { AttributeRadar } from "./AttributeRadar";
 import { Inventory } from "./Inventory";
@@ -136,13 +136,13 @@ function ConsultView({ actor }: { actor: Actor.Implementation }) {
         <p className="nexus-muted">{subtitle}</p>
         <article className="nexus-card">
           <h2 className="nexus-mono">{localize("NEXUS.Sheet.Archetype")}</h2>
-          <h3>{archetype.name}</h3>
-          <p>{archetype.description}</p>
+          <h3>{archetypeName(archetype)}</h3>
+          <p>{archetypeDescription(archetype)}</p>
         </article>
         <article className="nexus-card">
           <h2 className="nexus-mono">{localize("NEXUS.Sheet.Specialization")}</h2>
-          <h3>{specialization.name}</h3>
-          <p>{specialization.description}</p>
+          <h3>{archetypeName(specialization)}</h3>
+          <p>{archetypeDescription(specialization)}</p>
         </article>
       </div>
       <div className="nexus-sheet__profile">
@@ -228,7 +228,7 @@ function EditView({
         />
         <p className="nexus-muted nexus-hint">{localize("NEXUS.Edit.RankingHint")}</p>
         <p className="nexus-preview">
-          {preview.archetype.name} / {preview.specialization.name}
+          {archetypeName(preview.archetype)} / {archetypeName(preview.specialization)}
         </p>
         <div className="nexus-actions">
           <button type="button" onClick={onCancel}>

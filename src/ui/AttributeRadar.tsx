@@ -1,4 +1,5 @@
-import { ATTRIBUTES, ATTRIBUTE_INFO, MASTERY_LABELS, type Attributes } from "../domain/attributes";
+import { ATTRIBUTES, type Attributes } from "../domain/attributes";
+import { attributeName, masteryLabel } from "../i18n";
 
 const SIZE = 240;
 const CENTER = SIZE / 2;
@@ -16,7 +17,7 @@ const polygon = (masteries: readonly number[]) =>
 
 export function AttributeRadar({ values, title }: { values: Attributes; title: string }) {
   const describe = (key: (typeof ATTRIBUTES)[number]) =>
-    `${ATTRIBUTE_INFO[key].name} : ${values[key]} — ${MASTERY_LABELS[values[key]]}`;
+    `${attributeName(key)} : ${values[key]} — ${masteryLabel(values[key])}`;
   return (
     <figure className="nexus-radar">
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={title}>

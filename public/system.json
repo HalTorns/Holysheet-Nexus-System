@@ -1,8 +1,8 @@
 {
   "id": "nexus",
   "title": "Nexus System",
-  "description": "Système de JDR narratif de science-fiction (Le Voile).",
-  "version": "0.5.0",
+  "description": "Système de JDR narratif de science-fiction (D100 + tirage NEXUS). / Narrative sci-fi tabletop RPG system (D100 + NEXUS draw).",
+  "version": "0.6.0",
   "authors": [
     {
       "name": "HalTorns"
@@ -30,8 +30,8 @@
     },
     {
       "lang": "en",
-      "name": "English (textes en français)",
-      "path": "lang/fr.json"
+      "name": "English",
+      "path": "lang/en.json"
     }
   ],
   "socket": true,

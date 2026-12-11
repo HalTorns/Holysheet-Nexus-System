@@ -50,6 +50,15 @@ export const LOCK_STEP_MS = 150;
 /** Durée totale de la révélation (spec §9) ; le chat attend la fin. */
 export const REVEAL_MS = CHASE_MS + 5 * LOCK_STEP_MS;
 
+/** Réglage monde « Durée de l'animation NEXUS » (HalTorns 2026-12-09) : courte, normale (3 s), longue. */
+export const CHASE_DURATIONS = { short: 1500, normal: 3000, long: 5000 } as const;
+export type ChaseDuration = keyof typeof CHASE_DURATIONS;
+export const chaseMsFor = (choice: unknown): number =>
+  CHASE_DURATIONS[
+    (choice as ChaseDuration) in CHASE_DURATIONS ? (choice as ChaseDuration) : "normal"
+  ];
+export const revealMsFor = (chaseMs: number) => chaseMs + 5 * LOCK_STEP_MS;
+
 /** Pas du chenillard : rapide au début, ralentit vers la fin ; somme ≤ total. Purement visuel. */
 export function chaseDelays(totalMs: number, fastMs = 70, slowMs = 260): number[] {
   const delays: number[] = [];

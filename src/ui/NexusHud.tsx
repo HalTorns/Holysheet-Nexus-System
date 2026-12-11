@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { ATTRIBUTES, ATTRIBUTE_INFO, type Attribute } from "../domain/attributes";
-import { OUTCOME_INFO } from "../domain/nexus-engine";
+import { ATTRIBUTES, type Attribute } from "../domain/attributes";
 import type { HudState, SetupPatch } from "../foundry/services/hud-state";
-import { localize } from "../i18n";
+import { localize, attributeName, outcomeLabel } from "../i18n";
 import { NexusDevice, type DevicePhase } from "./NexusDevice";
 import { NexusDevicePreview } from "./NexusDevicePreview";
 
@@ -83,7 +82,7 @@ export function NexusHud(props: HudProps) {
   };
 
   const status = current
-    ? `${current.actorName} : ${OUTCOME_INFO[current.outcome].label}`
+    ? `${current.actorName} : ${outcomeLabel(current.outcome)}`
     : rolling
       ? `${L("RolledBy")} ${rolling.actorName}…`
       : hud.armed
@@ -128,7 +127,7 @@ export function NexusHud(props: HudProps) {
               >
                 {ATTRIBUTES.map((a) => (
                   <option key={a} value={a}>
-                    {ATTRIBUTE_INFO[a].name}
+                    {attributeName(a)}
                   </option>
                 ))}
               </select>
@@ -165,7 +164,7 @@ export function NexusHud(props: HudProps) {
             </fieldset>
           ) : (
             <p className="nexus-hud__summary">
-              <strong>{ATTRIBUTE_INFO[hud.attribute].name}</strong>
+              <strong>{attributeName(hud.attribute)}</strong>
               {domains && ` · ${domains}`}
             </p>
           )}
